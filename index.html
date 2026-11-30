@@ -12,11 +12,12 @@
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     input[type=number]::-webkit-inner-spin-button,
     input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans pb-24">
 
-  <!-- TOAST -->
+  <!-- TOAST NOTIFICATION -->
   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 bg-amber-500 text-slate-950 px-5 py-2.5 rounded-full font-extrabold text-xs shadow-2xl hidden z-50 text-center max-w-xs"></div>
 
   <!-- REASON / RECHECK MODAL -->
@@ -32,6 +33,24 @@
     </div>
   </div>
 
+  <!-- LOCATION PAYMENT QR MODAL -->
+  <div id="qr-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-emerald-500/40 rounded-3xl p-5 max-w-sm w-full text-center space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center">
+        <h3 id="qr-modal-title" class="text-sm font-extrabold text-emerald-400">📲 Location Payment QR</h3>
+        <button type="button" onclick="closeQrModal()" class="w-7 h-7 rounded-full bg-slate-800 text-slate-300 text-xs font-bold">✕</button>
+      </div>
+      <div id="qr-modal-body" class="bg-white p-3 rounded-2xl flex items-center justify-center min-h-[220px]">
+        <p class="text-xs text-slate-700 font-semibold">Loading QR...</p>
+      </div>
+      <p class="text-[11px] text-slate-400">Share or scan this official QR for online book & sponsorship Laxmi in your location.</p>
+      <div class="flex space-x-2">
+        <a id="qr-download-link" href="#" target="_blank" download class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs flex items-center justify-center">⬇️ Download QR</a>
+        <a id="qr-open-link" href="#" target="_blank" class="px-4 bg-slate-800 text-sky-400 font-bold py-2.5 rounded-xl text-xs flex items-center justify-center">Open ↗</a>
+      </div>
+    </div>
+  </div>
+
   <!-- 1. LOGIN VIEW -->
   <div id="view-login" class="flex flex-col items-center justify-center min-h-screen p-4">
     <div class="bg-slate-900 border border-slate-800 p-8 rounded-3xl shadow-2xl max-w-sm w-full text-center">
@@ -43,7 +62,6 @@
          data-callback="handleCredentialResponse"
          data-auto_prompt="false">
       </div>
-      
       <div class="g_id_signin flex justify-center" data-type="standard" data-shape="rectangular" data-theme="filled_blue" data-size="large"></div>
       <p id="login-status" class="text-xs text-amber-400 mt-6 hidden animate-pulse">Authenticating with Marathon Database...</p>
     </div>
@@ -93,7 +111,7 @@
     <div class="bg-slate-900 border border-amber-500/40 p-7 rounded-3xl shadow-2xl max-w-sm w-full text-center space-y-4">
       <div class="text-4xl">⏳</div>
       <h2 class="text-lg font-extrabold text-amber-400">Pending Admin Approval</h2>
-      <p class="text-xs text-slate-300 leading-relaxed">Hare Krishna! Your registration and Bhagavad Gita pledge have been sent to your Location Admin. You will receive an email once your account is activated.</p>
+      <p class="text-xs text-slate-300 leading-relaxed">Hare Krishna! Your registration and Bhagavad Gita pledge have been sent to your Location Admin and Super Admin. You will receive an email once your account is activated.</p>
       <div class="flex space-x-2 pt-2">
         <button type="button" onclick="recheckApprovalStatus()" class="flex-1 bg-amber-500 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs">↻ Check Status</button>
         <button type="button" onclick="logout()" class="px-4 bg-slate-800 text-rose-400 font-bold py-2.5 rounded-xl text-xs">Exit</button>
@@ -106,8 +124,8 @@
 
     <!-- STICKY TOP NAVBAR -->
     <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 py-2.5 sticky top-0 z-40">
-      <div class="max-w-lg mx-auto flex justify-between items-center">
-        <div class="flex items-center space-x-2.5 min-w-0">
+      <div class="max-w-lg mx-auto flex justify-between items-center gap-1">
+        <div class="flex items-center space-x-2 min-w-0">
           <img id="ui-avatar" referrerpolicy="no-referrer" class="w-9 h-9 rounded-full border-2 border-amber-500/60 object-cover bg-slate-800 shrink-0" src="" alt="Avatar">
           <div class="truncate">
             <h2 id="ui-name" class="font-bold text-xs sm:text-sm leading-tight text-white truncate"></h2>
@@ -117,17 +135,22 @@
             </div>
           </div>
         </div>
-        <div class="flex items-center space-x-1.5 shrink-0">
-          <button type="button" onclick="openMediaSection('videos')" title="Video Broadcasts" class="relative w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-base">
+        <div class="flex items-center space-x-1 shrink-0">
+          <button type="button" id="top-btn-qr" onclick="openQrModal()" title="Location Payment QR" class="hidden w-8 h-8 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 items-center justify-center text-sm text-emerald-300">📲</button>
+          <button type="button" onclick="openMediaSection('videos')" title="Video Broadcasts" class="relative w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-sm">
             <span>📺</span>
-            <span id="badge-videos" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center animate-bounce">0</span>
+            <span id="badge-videos" class="hidden absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center animate-bounce">0</span>
           </button>
-          <button type="button" onclick="openMediaSection('messages')" title="Support Chat" class="relative w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-base">
+          <button type="button" onclick="openMediaSection('messages')" title="Support Chat" class="relative w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-sm">
             <span>💬</span>
-            <span id="badge-chat" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center animate-bounce">0</span>
+            <span id="badge-chat" class="hidden absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center animate-bounce">0</span>
           </button>
-          <button type="button" onclick="loadDashboard(true)" title="Sync" class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xs text-slate-300">↻</button>
-          <button type="button" onclick="logout()" class="px-2.5 h-9 rounded-xl bg-rose-500/10 border border-rose-500/20 text-[11px] font-bold text-rose-400">Exit</button>
+          <button type="button" id="top-btn-admin" onclick="nav('admin')" title="Location Admin Panel" class="hidden relative w-8 h-8 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 items-center justify-center text-sm text-amber-300">
+            <span>⚡</span>
+            <span id="badge-admin-top" class="hidden absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center">0</span>
+          </button>
+          <button type="button" onclick="loadDashboard(true)" title="Sync" class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xs text-slate-300">↻</button>
+          <button type="button" onclick="logout()" class="px-2 h-8 rounded-xl bg-rose-500/10 border border-rose-500/20 text-[10px] font-bold text-rose-400">Exit</button>
         </div>
       </div>
     </header>
@@ -135,7 +158,8 @@
     <main class="p-4 max-w-lg mx-auto space-y-5">
 
       <!-- ========================================== -->
-      <!-- VIEW 1: DISTRIBUTOR HOME DASHBOARD         -->
+      <!-- VIEW 1: PERSONAL DISTRIBUTOR DASHBOARD     -->
+      <!-- (Distributor + Dual-Role Location_Admin)   -->
       <!-- ========================================== -->
       <section id="view-dashboard" class="app-view space-y-4">
         <div class="grid grid-cols-2 gap-2.5">
@@ -147,7 +171,6 @@
           </button>
         </div>
 
-        <!-- Pending Report Banner on Home -->
         <div id="home-pending-report-banner" class="hidden bg-amber-950/60 border border-amber-500/40 px-4 py-3 rounded-2xl flex justify-between items-center text-xs">
           <div>
             <p class="font-extrabold text-amber-300">⏳ Report Pending Verification</p>
@@ -156,7 +179,6 @@
           <button type="button" onclick="openHistoryPage('')" class="bg-amber-500/20 text-amber-300 px-2.5 py-1.5 rounded-lg text-[10px] font-bold">View</button>
         </div>
 
-        <!-- Pending Book Handshakes -->
         <div id="handshake-container" class="hidden bg-rose-950/60 border-2 border-rose-500/50 p-4 rounded-2xl space-y-2.5 shadow-lg">
           <div class="flex justify-between items-center">
             <h3 class="text-xs font-extrabold uppercase text-rose-300">🔔 Books Assigned to You</h3>
@@ -165,7 +187,6 @@
           <div id="handshake-list" class="space-y-2"></div>
         </div>
 
-        <!-- Core Metrics 1 & 2 -->
         <div class="grid grid-cols-2 gap-3">
           <div class="bg-gradient-to-br from-purple-900/50 to-slate-900 p-4 rounded-2xl border border-purple-500/30">
             <span class="text-[10px] font-bold uppercase text-purple-300 block">1. Marathon Score</span>
@@ -188,7 +209,6 @@
           </div>
         </div>
 
-        <!-- Core Metric 3: Book Distribution Laxmi -->
         <div class="bg-slate-900 p-4 rounded-2xl border border-amber-500/30 space-y-3">
           <div class="flex justify-between items-center">
             <div>
@@ -212,14 +232,12 @@
           </div>
         </div>
 
-        <!-- Core Metrics 4 & 5 -->
         <div class="grid grid-cols-3 gap-2 text-center">
           <div class="bg-slate-900 p-3 rounded-2xl border border-slate-800"><span class="text-[9px] font-bold uppercase text-slate-400 block">4. Issued by Admin</span><span id="stat-books-issued" class="text-xl font-black text-sky-400">0</span></div>
           <div class="bg-slate-900 p-3 rounded-2xl border border-emerald-500/30"><span class="text-[9px] font-bold uppercase text-emerald-400 block">5. Distributed</span><span id="stat-books-dist" class="text-xl font-black text-emerald-400">0</span></div>
           <div class="bg-slate-900 p-3 rounded-2xl border border-amber-500/30"><span class="text-[9px] font-bold uppercase text-amber-400 block">In Hand Now</span><span id="stat-books-hand" class="text-xl font-black text-white">0</span></div>
         </div>
 
-        <!-- Book-Wise Inventory -->
         <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-2.5">
           <h4 class="text-xs font-extrabold uppercase text-emerald-400">📚 My Book-Wise Inventory</h4>
           <div id="book-breakdown-list" class="space-y-2 text-xs text-slate-400">Loading...</div>
@@ -227,7 +245,7 @@
       </section>
 
       <!-- ========================================== -->
-      <!-- VIEW 2: DISTRIBUTION HISTORY (SELF & ADMIN)-->
+      <!-- VIEW 2: DISTRIBUTION HISTORY + BOOK TABLE  -->
       <!-- ========================================== -->
       <section id="view-history" class="app-view hidden space-y-4">
         <div class="flex justify-between items-center">
@@ -235,13 +253,12 @@
             <img id="hist-avatar" referrerpolicy="no-referrer" class="w-10 h-10 rounded-full border-2 border-sky-500/60 object-cover bg-slate-800 shrink-0" src="" alt="Avatar">
             <div class="truncate">
               <h3 id="hist-name" class="text-sm font-extrabold text-sky-400 truncate">Distribution History</h3>
-              <p id="hist-sub" class="text-[11px] text-slate-400 truncate">Day-by-day summary</p>
+              <p id="hist-sub" class="text-[11px] text-slate-400 truncate">Book summary & day-by-day log</p>
             </div>
           </div>
           <button type="button" onclick="closeHistoryPage()" class="bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 px-3 py-1.5 rounded-xl shrink-0">← Back</button>
         </div>
 
-        <!-- Totals Summary Strip -->
         <div class="grid grid-cols-4 gap-2 text-center">
           <div class="bg-slate-900 p-2.5 rounded-xl border border-purple-500/30"><span class="text-[9px] text-slate-400 block uppercase">Points</span><b id="hist-tot-pts" class="text-sm text-purple-400">0</b></div>
           <div class="bg-slate-900 p-2.5 rounded-xl border border-emerald-500/30"><span class="text-[9px] text-slate-400 block uppercase">Books</span><b id="hist-tot-books" class="text-sm text-emerald-400">0</b></div>
@@ -249,7 +266,29 @@
           <div class="bg-slate-900 p-2.5 rounded-xl border border-blue-500/30"><span class="text-[9px] text-slate-400 block uppercase">Spon</span><b id="hist-tot-spon" class="text-sm text-blue-400">₹0</b></div>
         </div>
 
-        <!-- Date Range Filters (All Time / Last 30 Days / Custom) -->
+        <!-- Per-Book Summary Table (Only assigned books shown) -->
+        <div class="bg-slate-900 rounded-2xl border border-emerald-500/30 overflow-hidden shadow-lg">
+          <div class="px-3.5 py-2.5 border-b border-slate-800 bg-slate-950/60">
+            <h4 class="text-[11px] font-extrabold uppercase text-emerald-400">📚 Book-Wise Inventory & Distribution Summary</h4>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead class="bg-slate-950 text-[9px] uppercase text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="p-2.5">Book Name</th>
+                  <th class="p-2.5 text-right">Issued</th>
+                  <th class="p-2.5 text-right">Dist.</th>
+                  <th class="p-2.5 text-right">Ret.</th>
+                  <th class="p-2.5 text-right">In Hand</th>
+                </tr>
+              </thead>
+              <tbody id="hist-book-summary-body" class="divide-y divide-slate-800">
+                <tr><td colspan="5" class="p-3 text-center text-slate-500">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="bg-slate-900 p-3 rounded-2xl border border-slate-800 space-y-2">
           <div class="flex space-x-2">
             <button type="button" onclick="applyHistoryPreset('all')" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-white">All Time</button>
@@ -269,8 +308,8 @@
                 <tr>
                   <th class="p-2.5">Date & Status</th>
                   <th class="p-2.5">Books</th>
-                  <th class="p-2.5">Book Laxmi</th>
-                  <th class="p-2.5">Spon</th>
+                  <th class="p-2.5">Book Laxmi & Proof</th>
+                  <th class="p-2.5">Spon & Proof</th>
                   <th class="p-2.5 text-right">Effort</th>
                 </tr>
               </thead>
@@ -286,11 +325,10 @@
       <!-- VIEW 3: UNIFIED 3-SECTION DAILY REPORT TAB -->
       <!-- ========================================== -->
       <section id="view-report" class="app-view hidden space-y-4">
-        <!-- Pending Report Lock Banner -->
         <div id="report-locked-banner" class="hidden bg-slate-900 border-2 border-amber-500/50 p-6 rounded-3xl text-center space-y-4 shadow-xl">
           <div class="text-4xl">⏳</div>
           <h3 class="text-base font-extrabold text-amber-400">Previous Report in Verification</h3>
-          <p id="report-locked-desc" class="text-xs text-slate-300 leading-relaxed">Your previous report is currently in the verification process. Please wait until your Location Admin verifies it before submitting another report.</p>
+          <p id="report-locked-desc" class="text-xs text-slate-300 leading-relaxed">Your previous report is currently in the verification process. Please wait until it is verified before submitting another report.</p>
           <button type="button" onclick="openHistoryPage('')" class="w-full bg-amber-500 text-slate-950 font-extrabold py-3 rounded-xl text-xs">📜 Check Status in My History</button>
         </div>
 
@@ -309,7 +347,6 @@
               <input type="date" id="rpt-date" required class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm font-bold text-white outline-none">
             </div>
 
-            <!-- SECTION 1: BOOKS DISTRIBUTED + LIVE EXPECTED LAXMI -->
             <div class="space-y-2.5 pt-2 border-t border-slate-800">
               <div class="flex justify-between items-center">
                 <h4 class="text-xs font-extrabold uppercase text-emerald-400">1. Books Distributed</h4>
@@ -322,7 +359,6 @@
               </div>
             </div>
 
-            <!-- SECTION 2: BOOK DISTRIBUTION LAXMI -->
             <div class="space-y-3 pt-3 border-t border-slate-800">
               <div class="flex justify-between items-center">
                 <h4 class="text-xs font-extrabold uppercase text-amber-400">2. Book Distribution Laxmi</h4>
@@ -341,7 +377,6 @@
               </div>
             </div>
 
-            <!-- SECTION 3: SPONSORSHIP LAXMI -->
             <div class="space-y-3 pt-3 border-t border-slate-800">
               <h4 class="text-xs font-extrabold uppercase text-blue-400">3. Sponsorship Laxmi (If Any)</h4>
               <div class="grid grid-cols-2 gap-2">
@@ -421,12 +456,17 @@
       </section>
 
       <!-- ========================================== -->
-      <!-- VIEW 6: RETURN UNSOLD BOOKS                -->
+      <!-- VIEW 6: RETURN UNSOLD BOOKS (2-MODE)       -->
       <!-- ========================================== -->
       <section id="view-return" class="app-view hidden space-y-4">
+        <div id="ret-mode-switcher" class="hidden grid grid-cols-2 gap-2 bg-slate-900 p-1.5 rounded-2xl border border-slate-800">
+          <button type="button" onclick="switchReturnMode('personal')" id="ret-tab-personal" class="py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950">My Personal Books</button>
+          <button type="button" onclick="switchReturnMode('pool')" id="ret-tab-pool" class="py-2 rounded-xl text-xs font-extrabold text-slate-400">Location Pool → Central</button>
+        </div>
+
         <div id="ret-panel-personal" class="bg-slate-900 p-5 rounded-2xl border border-emerald-500/30 space-y-4">
           <div class="flex justify-between items-center">
-            <div><h3 class="text-base font-extrabold text-emerald-400">📦 Return Unsold Books</h3><p class="text-[11px] text-slate-400">Return unsold personal stock to your Location Admin</p></div>
+            <div><h3 class="text-base font-extrabold text-emerald-400">📦 Return My Unsold Books</h3><p class="text-[11px] text-slate-400">Return unsold personal stock to your Location Admin</p></div>
             <button type="button" onclick="resetMatrix('ret')" class="text-[11px] text-slate-400 underline">Reset</button>
           </div>
           <form onsubmit="handleReturnSubmit(event)" class="space-y-3">
@@ -435,13 +475,13 @@
               <span>Returning: <b id="ret-total-qty" class="text-white">0 copies</b></span><span>Worth: <b id="ret-total-worth" class="text-emerald-400">₹0</b></span>
             </div>
             <input type="text" id="ret-remarks" placeholder="Return note (optional)..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs outline-none">
-            <button type="submit" class="w-full bg-emerald-500 text-slate-950 font-extrabold py-3 rounded-xl text-xs">Submit Return to Location Admin</button>
+            <button type="submit" class="w-full bg-emerald-500 text-slate-950 font-extrabold py-3 rounded-xl text-xs">Submit Personal Return</button>
           </form>
         </div>
 
         <div id="ret-panel-pool" class="hidden bg-slate-900 p-5 rounded-2xl border border-sky-500/40 space-y-4">
           <div class="flex justify-between items-center">
-            <div><h3 class="text-base font-extrabold text-sky-400">🏛️ Return Location Pool to Super Admin</h3><p class="text-[11px] text-slate-400">Return leftover unsold location stock back to Central BBT</p></div>
+            <div><h3 class="text-base font-extrabold text-sky-400">🏛️ Return Location Pool to Central BBT</h3><p class="text-[11px] text-slate-400">Return leftover unsold location stock back to Central BBT</p></div>
             <button type="button" onclick="resetMatrix('aret')" class="text-[11px] text-slate-400 underline">Reset</button>
           </div>
           <form onsubmit="handleAdminReturnToSuper(event)" class="space-y-3">
@@ -450,7 +490,7 @@
               <span>Returning to BBT: <b id="aret-total-qty" class="text-white">0 copies</b></span><span>Worth: <b id="aret-total-worth" class="text-sky-400">₹0</b></span>
             </div>
             <input type="text" id="aret-remarks" placeholder="End-of-marathon return note..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs outline-none">
-            <button type="submit" class="w-full bg-sky-500 text-slate-950 font-extrabold py-3 rounded-xl text-xs">Submit Pool Return to Super Admin</button>
+            <button type="submit" class="w-full bg-sky-500 text-slate-950 font-extrabold py-3 rounded-xl text-xs">Submit Pool Return</button>
           </form>
         </div>
       </section>
@@ -490,29 +530,28 @@
       </section>
 
       <!-- ========================================== -->
-      <!-- VIEW 8: ADMIN & SUPER ADMIN CONTROL CENTER -->
+      <!-- VIEW 8: ADMIN / MANAGER / SUPER ADMIN HUB  -->
       <!-- ========================================== -->
       <section id="view-admin" class="app-view hidden space-y-4">
 
-        <!-- Pending Pool Handshakes for Location Admin -->
         <div id="admin-pool-handshake-box" class="hidden bg-rose-950/60 border-2 border-rose-500/50 p-4 rounded-2xl space-y-2">
-          <h3 class="text-xs font-extrabold uppercase text-rose-300">🔔 Central Stock Sent by Super Admin</h3>
+          <h3 class="text-xs font-extrabold uppercase text-rose-300">🔔 Central Stock Sent to Your Location Pool</h3>
           <div id="admin-pool-handshake-list" class="space-y-2"></div>
         </div>
 
-        <!-- Admin Mode Tabs -->
         <div id="admin-subtab-bar" class="grid grid-cols-3 gap-1.5 bg-slate-900 p-1.5 rounded-2xl border border-slate-800">
           <button type="button" onclick="switchAdminTab('home')" id="adm-tab-home" class="py-2 rounded-xl text-[11px] font-extrabold bg-amber-500 text-slate-950">📊 Overview</button>
           <button type="button" onclick="switchAdminTab('queues')" id="adm-tab-queues" class="relative py-2 rounded-xl text-[11px] font-extrabold text-slate-400">✅ Verify <span id="adm-queue-pill" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px]">0</span></button>
           <button type="button" onclick="switchAdminTab('issue')" id="adm-tab-issue" class="py-2 rounded-xl text-[11px] font-extrabold text-slate-400">📦 Assign</button>
-          <button type="button" onclick="switchAdminTab('super')" id="adm-tab-super" class="hidden py-2 rounded-xl text-[11px] font-extrabold text-slate-400">🏛️ BBT/Loc</button>
+          <button type="button" onclick="switchAdminTab('bbt')" id="adm-tab-bbt" class="hidden py-2 rounded-xl text-[11px] font-extrabold text-slate-400">🏛️ BBT Stock</button>
+          <button type="button" onclick="switchAdminTab('super')" id="adm-tab-super" class="hidden py-2 rounded-xl text-[11px] font-extrabold text-slate-400">📍 Locs & QRs</button>
         </div>
 
-        <!-- SUB-TAB 1: ADMIN / SUPER ADMIN HOMEPAGE OVERVIEW -->
+        <!-- SUB-TAB 1: OVERVIEW & 3-LEVEL DRILL-DOWN -->
         <div id="admin-panel-home" class="space-y-4">
 
-          <!-- SUPER ADMIN HOMEPAGE -->
-          <div id="super-admin-home-block" class="hidden space-y-4">
+          <!-- CENTRAL OVERVIEW (Super_Admin & Manager) -->
+          <div id="central-home-block" class="hidden space-y-4">
             <div class="bg-gradient-to-br from-sky-900/40 to-slate-900 p-4 rounded-2xl border border-sky-500/40 space-y-3">
               <h3 class="text-xs font-extrabold uppercase text-sky-400">🏛️ Central BBT Inventory Summary</h3>
               <div class="grid grid-cols-3 gap-2 text-center">
@@ -525,21 +564,39 @@
 
             <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden">
               <div class="p-3.5 border-b border-slate-800">
-                <h4 class="text-xs font-extrabold uppercase text-amber-400">📍 Location-Wise Stock Reconciliation</h4>
-                <p class="text-[10px] text-slate-400">Assigned vs Distributed vs Returned vs Still in Hand</p>
+                <h4 class="text-xs font-extrabold uppercase text-amber-400">📍 Location-Wise Reconciliation</h4>
+                <p class="text-[10px] text-slate-400">Tap any Location to inspect all distributors in that location →</p>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-[11px]">
                   <thead class="bg-slate-950 text-[9px] uppercase text-slate-400 border-b border-slate-800">
-                    <tr><th class="p-2.5">Location</th><th class="p-2.5 text-right">Assigned</th><th class="p-2.5 text-right">Dist.</th><th class="p-2.5 text-right">Ret.</th><th class="p-2.5 text-right">In Hand</th></tr>
+                    <tr><th class="p-2.5">Location</th><th class="p-2.5 text-right">Ass.</th><th class="p-2.5 text-right">Dist.</th><th class="p-2.5 text-right">Ret.</th><th class="p-2.5 text-right">In Hand</th></tr>
                   </thead>
                   <tbody id="sa-location-table-body" class="divide-y divide-slate-800"></tbody>
                 </table>
               </div>
             </div>
+
+            <div id="central-drilldown-box" class="hidden bg-slate-900 rounded-2xl border-2 border-sky-500/40 overflow-hidden shadow-xl">
+              <div class="p-3.5 border-b border-slate-800 bg-slate-950/70 flex justify-between items-center">
+                <div>
+                  <h4 id="central-drilldown-title" class="text-xs font-extrabold uppercase text-sky-400">Location Distributors</h4>
+                  <p class="text-[10px] text-slate-400">Tap any distributor for full history & book table</p>
+                </div>
+                <button type="button" onclick="document.getElementById('central-drilldown-box').classList.add('hidden')" class="text-[11px] bg-slate-800 px-2.5 py-1 rounded-lg text-slate-300 font-bold">✕ Close</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-[11px]">
+                  <thead class="bg-slate-950 text-[9px] uppercase text-slate-400 border-b border-slate-800">
+                    <tr><th class="p-2.5">Distributor</th><th class="p-2.5 text-right">Ass.</th><th class="p-2.5 text-right">Dist.</th><th class="p-2.5 text-right">Ret.</th><th class="p-2.5 text-right">In Hand</th></tr>
+                  </thead>
+                  <tbody id="central-drilldown-body" class="divide-y divide-slate-800"></tbody>
+                </table>
+              </div>
+            </div>
           </div>
 
-          <!-- LOCATION ADMIN HOMEPAGE -->
+          <!-- LOCATION ADMIN OVERVIEW -->
           <div id="location-admin-home-block" class="hidden space-y-4">
             <div class="bg-gradient-to-br from-emerald-900/30 to-slate-900 p-4 rounded-2xl border border-emerald-500/40 space-y-3">
               <h3 id="la-loc-title" class="text-xs font-extrabold uppercase text-emerald-400">🏛️ Location Stock Summary</h3>
@@ -556,12 +613,12 @@
             <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden">
               <div class="p-3.5 border-b border-slate-800">
                 <h4 class="text-xs font-extrabold uppercase text-amber-400">👥 Distributors Under Your Location</h4>
-                <p class="text-[10px] text-slate-400">Tap any distributor to view their full daily history & points</p>
+                <p class="text-[10px] text-slate-400">Tap any person to view their book table & daily history →</p>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-[11px]">
                   <thead class="bg-slate-950 text-[9px] uppercase text-slate-400 border-b border-slate-800">
-                    <tr><th class="p-2.5">Distributor</th><th class="p-2.5 text-right">Ass.</th><th class="p-2.5 text-right">Dist.</th><th class="p-2.5 text-right">Ret.</th><th class="p-2.5 text-right">In Hand</th></tr>
+                    <tr><th class="p-2.5">Name</th><th class="p-2.5 text-right">Ass.</th><th class="p-2.5 text-right">Dist.</th><th class="p-2.5 text-right">Ret.</th><th class="p-2.5 text-right">In Hand</th></tr>
                   </thead>
                   <tbody id="la-devotee-table-body" class="divide-y divide-slate-800"></tbody>
                 </table>
@@ -570,35 +627,48 @@
           </div>
         </div>
 
-        <!-- SUB-TAB 2: UNIFIED VERIFICATION QUEUES -->
-        <div id="admin-panel-queues" class="hidden bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-4 text-xs">
-          <div>
-            <h4 class="font-bold text-amber-300 mb-2">👤 Pending New User Approvals</h4>
-            <div id="q-users" class="space-y-2 text-slate-400">None</div>
+        <!-- SUB-TAB 2: BIFURCATED VERIFICATION QUEUES -->
+        <div id="admin-panel-queues" class="hidden space-y-4 text-xs">
+          <!-- SECTION 1: USER & PLEDGE ADMINISTRATION (Hidden from Manager) -->
+          <div id="queue-sec-1-users" class="bg-slate-900 p-4 rounded-2xl border border-amber-500/40 space-y-4">
+            <h3 class="text-xs font-extrabold uppercase text-amber-400">Section 1: User & Pledge Administration</h3>
+            <div>
+              <h4 class="font-bold text-amber-300 mb-2">👤 Pending New User Approvals</h4>
+              <div id="q-users" class="space-y-2 text-slate-400">None</div>
+            </div>
+            <div class="pt-3 border-t border-slate-800">
+              <h4 class="font-bold text-amber-300 mb-2">🙏 Pending Pledge Edit Requests</h4>
+              <div id="q-pledges" class="space-y-2 text-slate-400">None</div>
+            </div>
+            <div id="q-incomplete-wrap" class="hidden pt-3 border-t border-slate-800">
+              <h4 class="font-bold text-slate-400 mb-1.5">⏳ Incomplete Google Sign-Ins (Profile Not Submitted Yet)</h4>
+              <div id="q-incomplete" class="space-y-1.5 text-slate-500">None</div>
+            </div>
           </div>
-          <div class="pt-3 border-t border-slate-800">
-            <h4 class="font-bold text-purple-400 mb-2">📊 Unified Daily Reports (Books + Laxmi + Sponsorship)</h4>
-            <div id="q-unified-reports" class="space-y-3 text-slate-400">None</div>
-          </div>
-          <div class="pt-3 border-t border-slate-800">
-            <h4 class="font-bold text-emerald-400 mb-2">📦 Pending Devotee Book Returns</h4>
-            <div id="q-returns" class="space-y-2 text-slate-400">None</div>
-          </div>
-          <div id="q-loc-returns-wrap" class="hidden pt-3 border-t border-slate-800">
-            <h4 class="font-bold text-sky-400 mb-2">🏛️ Pending Location Pool Returns (Super Admin)</h4>
-            <div id="q-loc-returns" class="space-y-2 text-slate-400">None</div>
-          </div>
-          <div class="pt-3 border-t border-slate-800">
-            <h4 class="font-bold text-rose-400 mb-2">⚠️ Disputed Book Issuances</h4>
-            <div id="q-disputed" class="space-y-2 text-slate-400">None</div>
-          </div>
-          <div class="pt-3 border-t border-slate-800">
-            <h4 class="font-bold text-amber-300 mb-2">🙏 Pending Pledge Edit Requests</h4>
-            <div id="q-pledges" class="space-y-2 text-slate-400">None</div>
+
+          <!-- SECTION 2: BOOKS, PAYMENTS & REPORTS VERIFICATION -->
+          <div class="bg-slate-900 p-4 rounded-2xl border border-purple-500/40 space-y-4">
+            <h3 class="text-xs font-extrabold uppercase text-purple-400">Section 2: Reports, Payments & Book Returns</h3>
+            <div>
+              <h4 class="font-bold text-purple-300 mb-2">📊 Unified Daily Reports (Books + Laxmi + Sponsorship)</h4>
+              <div id="q-unified-reports" class="space-y-3 text-slate-400">None</div>
+            </div>
+            <div class="pt-3 border-t border-slate-800">
+              <h4 class="font-bold text-emerald-400 mb-2">📦 Pending Devotee Book Returns</h4>
+              <div id="q-returns" class="space-y-2 text-slate-400">None</div>
+            </div>
+            <div id="q-loc-returns-wrap" class="hidden pt-3 border-t border-slate-800">
+              <h4 class="font-bold text-sky-400 mb-2">🏛️ Pending Location Pool Returns (Central BBT)</h4>
+              <div id="q-loc-returns" class="space-y-2 text-slate-400">None</div>
+            </div>
+            <div class="pt-3 border-t border-slate-800">
+              <h4 class="font-bold text-rose-400 mb-2">⚠️ Disputed Book Issuances</h4>
+              <div id="q-disputed" class="space-y-2 text-slate-400">None</div>
+            </div>
           </div>
         </div>
 
-        <!-- SUB-TAB 3: ASSIGN BOOKS -->
+        <!-- SUB-TAB 3: ASSIGN BOOKS (Zero-stock hidden) -->
         <div id="admin-panel-issue" class="hidden bg-slate-900 p-5 rounded-2xl border border-amber-500/40 space-y-4">
           <div class="flex justify-between items-center">
             <h3 class="text-sm font-extrabold text-amber-400">⚡ Assign Books</h3>
@@ -621,36 +691,48 @@
           </form>
         </div>
 
-        <!-- SUB-TAB 4: SUPER ADMIN BBT & LOCATIONS -->
-        <div id="admin-panel-super" class="hidden space-y-4">
-          <div class="bg-slate-900 p-4 rounded-2xl border border-purple-500/40 space-y-3">
-            <h3 class="text-xs font-extrabold uppercase text-purple-400">📍 Manage Locations / Categories</h3>
-            <form onsubmit="handleAddLocation(event)" class="flex space-x-2">
-              <input type="text" id="new-loc-name" placeholder="New Location Name (e.g. Greater Noida)" required class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none">
-              <button type="submit" class="bg-purple-500 text-white font-extrabold px-4 py-2 rounded-xl text-xs">+ Add</button>
-            </form>
-            <div id="super-locations-list" class="space-y-1.5 text-xs"></div>
+        <!-- SUB-TAB 4A: MANAGER EXCLUSIVE — BBT INWARD STOCK -->
+        <div id="admin-panel-bbt" class="hidden bg-slate-900 p-4 rounded-2xl border border-sky-500/40 space-y-3">
+          <div class="flex justify-between items-center">
+            <h3 class="text-xs font-extrabold uppercase text-sky-400">🏛️ Add BBT Inward Stock (Manager)</h3>
+            <button type="button" onclick="resetMatrix('bbt')" class="text-[11px] text-slate-400 underline">Reset</button>
           </div>
-          <div class="bg-slate-900 p-4 rounded-2xl border border-sky-500/40 space-y-3">
-            <div class="flex justify-between items-center">
-              <h3 class="text-xs font-extrabold uppercase text-sky-400">🏛️ Add BBT Inward Stock</h3>
-              <button type="button" onclick="resetMatrix('bbt')" class="text-[11px] text-slate-400 underline">Reset</button>
+          <form onsubmit="handleAdminBbtAdd(event)" class="space-y-3">
+            <div id="bbt-books-matrix" class="space-y-2"></div>
+            <div class="bg-slate-950 p-3 rounded-xl border border-sky-500/30 flex justify-between text-xs font-bold">
+              <span>New BBT Copies: <b id="bbt-total-qty" class="text-white">0 copies</b></span><span>Worth: <b id="bbt-total-worth" class="text-sky-400">₹0</b></span>
             </div>
-            <form onsubmit="handleAdminBbtAdd(event)" class="space-y-3">
-              <div id="bbt-books-matrix" class="space-y-2"></div>
-              <div class="bg-slate-950 p-3 rounded-xl border border-sky-500/30 flex justify-between text-xs font-bold">
-                <span>New BBT Copies: <b id="bbt-total-qty" class="text-white">0 copies</b></span><span>Worth: <b id="bbt-total-worth" class="text-sky-400">₹0</b></span>
-              </div>
-              <input type="text" id="bbt-remarks" placeholder="BBT Challan / Lot Note..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs outline-none">
-              <button type="submit" class="w-full bg-sky-500 text-slate-950 font-extrabold py-3 rounded-xl text-xs">Add to Central BBT Stock</button>
-            </form>
+            <input type="text" id="bbt-remarks" placeholder="BBT Challan / Lot Note..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs outline-none">
+            <button type="submit" class="w-full bg-sky-500 text-slate-950 font-extrabold py-3 rounded-xl text-xs">Add to Central BBT Stock</button>
+          </form>
+        </div>
+
+        <!-- SUB-TAB 4B: SUPER ADMIN EXCLUSIVE — LOCATIONS & PAYMENT QR CODES -->
+        <div id="admin-panel-super" class="hidden bg-slate-900 p-4 rounded-2xl border border-purple-500/40 space-y-4">
+          <div>
+            <h3 class="text-xs font-extrabold uppercase text-purple-400">📍 Add New Location & Payment QR</h3>
+            <p class="text-[10px] text-slate-400">Upload the location's official UPI/Bank QR code so distributors can view & download it</p>
+          </div>
+          <form onsubmit="handleAddLocation(event)" class="space-y-2.5 bg-slate-950 p-3 rounded-xl border border-slate-800">
+            <input type="text" id="new-loc-name" placeholder="Location Name (e.g. Greater Noida)" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none">
+            <div>
+              <label class="text-[10px] text-emerald-400 font-bold block mb-1">📲 Payment QR Code Image (Optional)</label>
+              <input type="file" id="new-loc-qr" accept="image/*" class="text-xs text-slate-400 w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-800 file:text-emerald-400">
+            </div>
+            <button type="submit" id="add-loc-btn" class="w-full bg-purple-500 hover:bg-purple-400 text-white font-extrabold py-2.5 rounded-xl text-xs">+ Create Location & Upload QR</button>
+          </form>
+
+          <div class="space-y-2">
+            <h4 class="text-[11px] font-bold text-slate-300 uppercase">Existing Locations & QR Codes</h4>
+            <div id="super-locations-list" class="space-y-2 text-xs"></div>
           </div>
         </div>
+
       </section>
     </main>
 
-    <!-- BOTTOM NAV: DISTRIBUTOR (5 TABS) -->
-    <nav id="bottom-nav-distributor" class="hidden fixed bottom-0 w-full bg-slate-900/95 backdrop-blur border-t border-slate-800 py-2 px-2 z-40">
+    <!-- BOTTOM NAV: DISTRIBUTOR & DUAL-ROLE LOCATION ADMIN (5 TABS) -->
+    <nav id="bottom-nav-standard" class="hidden fixed bottom-0 w-full bg-slate-900/95 backdrop-blur border-t border-slate-800 py-2 px-2 z-40">
       <div class="grid grid-cols-5 max-w-lg mx-auto gap-1">
         <button type="button" id="bnav-home" onclick="nav('dashboard', this)" class="nav-btn flex flex-col items-center py-1 text-amber-400"><span class="text-lg">🏠</span><span class="text-[10px] font-bold">Home</span></button>
         <button type="button" id="bnav-report" onclick="nav('report', this)" class="nav-btn flex flex-col items-center py-1 text-slate-400"><span class="text-lg">📝</span><span class="text-[10px] font-bold">Report</span></button>
@@ -660,20 +742,10 @@
       </div>
     </nav>
 
-    <!-- BOTTOM NAV: LOCATION ADMIN (ADMIN-ONLY, 4 TABS) -->
-    <nav id="bottom-nav-locadmin" class="hidden fixed bottom-0 w-full bg-slate-900/95 backdrop-blur border-t border-slate-800 py-2 px-2 z-40">
+    <!-- BOTTOM NAV: SUPER ADMIN & MANAGER (4 TABS) -->
+    <nav id="bottom-nav-central" class="hidden fixed bottom-0 w-full bg-slate-900/95 backdrop-blur border-t border-slate-800 py-2 px-2 z-40">
       <div class="grid grid-cols-4 max-w-lg mx-auto gap-1">
-        <button type="button" id="bnav-la-home" onclick="nav('admin', this)" class="nav-btn flex flex-col items-center py-1 text-amber-400"><span class="text-lg">⚡</span><span class="text-[10px] font-bold">Admin</span></button>
-        <button type="button" onclick="nav('leaderboard', this)" class="nav-btn flex flex-col items-center py-1 text-slate-400"><span class="text-lg">🏆</span><span class="text-[10px] font-bold">Ranks</span></button>
-        <button type="button" onclick="nav('pledge', this)" class="nav-btn flex flex-col items-center py-1 text-slate-400"><span class="text-lg">🙏</span><span class="text-[10px] font-bold">Pledges</span></button>
-        <button type="button" onclick="nav('return', this)" class="nav-btn flex flex-col items-center py-1 text-slate-400"><span class="text-lg">🏛️</span><span class="text-[10px] font-bold">Pool Ret.</span></button>
-      </div>
-    </nav>
-
-    <!-- BOTTOM NAV: SUPER ADMIN (4 TABS) -->
-    <nav id="bottom-nav-super" class="hidden fixed bottom-0 w-full bg-slate-900/95 backdrop-blur border-t border-slate-800 py-2 px-2 z-40">
-      <div class="grid grid-cols-4 max-w-lg mx-auto gap-1">
-        <button type="button" id="bnav-sa-home" onclick="nav('admin', this)" class="nav-btn flex flex-col items-center py-1 text-amber-400"><span class="text-lg">⚡</span><span class="text-[10px] font-bold">Control</span></button>
+        <button type="button" id="bnav-central-home" onclick="nav('admin', this)" class="nav-btn flex flex-col items-center py-1 text-amber-400"><span class="text-lg">⚡</span><span class="text-[10px] font-bold">Control</span></button>
         <button type="button" onclick="nav('leaderboard', this)" class="nav-btn flex flex-col items-center py-1 text-slate-400"><span class="text-lg">🏆</span><span class="text-[10px] font-bold">Ranks</span></button>
         <button type="button" onclick="nav('pledge', this)" class="nav-btn flex flex-col items-center py-1 text-slate-400"><span class="text-lg">🙏</span><span class="text-[10px] font-bold">Pledges</span></button>
         <button type="button" onclick="openMediaSection('messages')" class="nav-btn flex flex-col items-center py-1 text-slate-400"><span class="text-lg">💬</span><span class="text-[10px] font-bold">Broadcast</span></button>
@@ -686,7 +758,7 @@
     const SESSION_KEY = "marathon_session_v10_1";
     const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000;
 
-    let activeSession = null, dashData = null, currentView = "dashboard", currentMediaSubTab = "messages";
+    let activeSession = null, dashData = null, currentView = "dashboard", historyReturnView = "dashboard", currentMediaSubTab = "messages";
     let historyTargetDevoteeId = "", currentExpectedLaxmi = 0;
     let pendingRecheckCb = null, smartPingTimer = null, lastPingDataVersion = -1, lastPingMsgId = "", isPingInFlight = false;
 
@@ -761,31 +833,43 @@
       document.getElementById("ui-loc").innerText = user.baseLocation && user.baseLocation !== "ALL" ? `• ${user.baseLocation}` : "";
       const av = document.getElementById("ui-avatar"); av.src = avatarSrc(user.picture, user.fullName); av.onerror = () => { av.src = avatarSrc("", user.fullName); };
 
-      const isSuper = user.role === "Super_Admin", isLocAdmin = user.role === "Location_Admin", isAnyAdmin = isSuper || isLocAdmin;
+      const role = user.role;
+      const isSuper = role === "Super_Admin", isMgr = role === "Manager", isLocAdmin = role === "Location_Admin";
+      const isCentral = isSuper || isMgr, isAnyPriv = isCentral || isLocAdmin;
 
-      if (isAnyAdmin) {
+      if (isAnyPriv) {
         document.getElementById("admin-chat-thread").classList.remove("hidden");
         document.getElementById("admin-video-post-box").classList.remove("hidden");
-        document.getElementById("my-pledge-card").classList.add("hidden");
       }
 
-      if (isSuper) {
-        document.getElementById("bottom-nav-super").classList.remove("hidden");
+      if (isCentral) {
+        document.getElementById("bottom-nav-central").classList.remove("hidden");
         document.getElementById("admin-subtab-bar").className = "grid grid-cols-4 gap-1 bg-slate-900 p-1.5 rounded-2xl border border-slate-800";
-        document.getElementById("adm-tab-super").classList.remove("hidden");
-        document.getElementById("super-admin-home-block").classList.remove("hidden");
+        document.getElementById("central-home-block").classList.remove("hidden");
         document.getElementById("super-issue-mode-wrap").classList.remove("hidden");
         document.getElementById("q-loc-returns-wrap").classList.remove("hidden");
         document.getElementById("vid-target-loc-wrap").classList.remove("hidden");
-        nav("admin", document.getElementById("bnav-sa-home"));
-      } else if (isLocAdmin) {
-        document.getElementById("bottom-nav-locadmin").classList.remove("hidden");
-        document.getElementById("location-admin-home-block").classList.remove("hidden");
-        document.getElementById("ret-panel-personal").classList.add("hidden");
-        document.getElementById("ret-panel-pool").classList.remove("hidden");
-        nav("admin", document.getElementById("bnav-la-home"));
+        document.getElementById("my-pledge-card").classList.add("hidden");
+
+        if (isSuper) {
+          document.getElementById("adm-tab-super").classList.remove("hidden");
+          document.getElementById("q-incomplete-wrap").classList.remove("hidden");
+        } else if (isMgr) {
+          document.getElementById("adm-tab-bbt").classList.remove("hidden");
+          document.getElementById("queue-sec-1-users").classList.add("hidden");
+        }
+        nav("admin", document.getElementById("bnav-central-home"));
       } else {
-        document.getElementById("bottom-nav-distributor").classList.remove("hidden");
+        document.getElementById("bottom-nav-standard").classList.remove("hidden");
+        const qrBtn = document.getElementById("top-btn-qr");
+        qrBtn.classList.remove("hidden"); qrBtn.classList.add("flex");
+
+        if (isLocAdmin) {
+          const admBtn = document.getElementById("top-btn-admin");
+          admBtn.classList.remove("hidden"); admBtn.classList.add("flex");
+          document.getElementById("location-admin-home-block").classList.remove("hidden");
+          document.getElementById("ret-mode-switcher").classList.remove("hidden");
+        }
         nav("dashboard", document.getElementById("bnav-home"));
       }
       loadDashboard(); startSmartPingLoop();
@@ -805,7 +889,7 @@
     }
 
     function switchAdminTab(t) {
-      ["home", "queues", "issue", "super"].forEach(k => {
+      ["home", "queues", "issue", "bbt", "super"].forEach(k => {
         document.getElementById(`admin-panel-${k}`).classList.toggle("hidden", k !== t);
         const btn = document.getElementById(`adm-tab-${k}`);
         if (btn && !btn.classList.contains("hidden")) {
@@ -813,6 +897,50 @@
         }
       });
     }
+
+    function switchReturnMode(m) {
+      document.getElementById("ret-panel-personal").classList.toggle("hidden", m !== "personal");
+      document.getElementById("ret-panel-pool").classList.toggle("hidden", m !== "pool");
+      document.getElementById("ret-tab-personal").className = m === "personal" ? "py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950" : "py-2 rounded-xl text-xs font-extrabold text-slate-400";
+      document.getElementById("ret-tab-pool").className = m === "pool" ? "py-2 rounded-xl text-xs font-extrabold bg-sky-500 text-slate-950" : "py-2 rounded-xl text-xs font-extrabold text-slate-400";
+    }
+
+    // =========================================================
+    // LOCATION PAYMENT QR MODAL & 1-TAP DOWNLOAD
+    // =========================================================
+
+    function extractDriveId(url) {
+      const m = String(url || "").match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || String(url || "").match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      return m ? m[1] : "";
+    }
+
+    function openQrModal() {
+      const loc = activeSession.user.baseLocation || "Location";
+      document.getElementById("qr-modal-title").innerText = `📲 ${loc} Payment QR`;
+      const body = document.getElementById("qr-modal-body");
+      const dlLink = document.getElementById("qr-download-link");
+      const openA = document.getElementById("qr-open-link");
+      const directUrl = dashData?.myLocationQrDirectUrl || "";
+      const downloadUrl = dashData?.myLocationQrDownloadUrl || directUrl;
+      const viewUrl = dashData?.myLocationQrUrl || directUrl;
+      const fileId = extractDriveId(viewUrl || directUrl);
+      const fallbackUrl = fileId ? `https://lh3.googleusercontent.com/d/${fileId}` : directUrl;
+
+      if (directUrl) {
+        body.innerHTML = `<img src="${directUrl}" onerror="if(this.src!=='${fallbackUrl}'){this.src='${fallbackUrl}';}" alt="Location QR" class="max-h-64 w-auto object-contain rounded-xl">`;
+        dlLink.href = downloadUrl;
+        dlLink.classList.remove("hidden");
+        openA.href = viewUrl;
+        openA.classList.remove("hidden");
+      } else {
+        body.innerHTML = `<div class="p-6 text-center"><p class="text-2xl mb-2">📭</p><p class="text-xs text-slate-700 font-bold">No QR Code uploaded yet for ${loc}.</p><p class="text-[11px] text-slate-500 mt-1">Please ask Super Admin to upload the location QR.</p></div>`;
+        dlLink.classList.add("hidden");
+        openA.classList.add("hidden");
+      }
+      document.getElementById("qr-modal").classList.remove("hidden");
+    }
+
+    function closeQrModal() { document.getElementById("qr-modal").classList.add("hidden"); }
 
     // =========================================================
     // SMART SYNC (CacheService + Page Visibility)
@@ -839,8 +967,11 @@
         const u = activeSession.user;
         const res = await apiCall("CHECK_UNREAD_PING", { devoteeId: u.devoteeId, role: u.role, baseLocation: u.baseLocation }, false);
         if (res?.success) {
-          const pill = document.getElementById("adm-queue-pill");
-          if (pill) { pill.innerText = safeNum(res.pendingAdminTotal); pill.classList.toggle("hidden", safeNum(res.pendingAdminTotal) === 0); }
+          const cnt = safeNum(res.pendingAdminTotal);
+          ["adm-queue-pill", "badge-admin-top"].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) { el.innerText = cnt; el.classList.toggle("hidden", cnt === 0); }
+          });
           if (lastPingDataVersion !== -1) {
             if (res.lastMessageId !== lastPingMsgId) {
               const cm = await apiCall("GET_CHAT_AND_MEDIA");
@@ -865,12 +996,11 @@
 
       dashData = res.data;
       const role = activeSession.user.role;
+      const canDistribute = (role === "Distributor" || role === "Location_Admin");
 
-      if (role === "Distributor") {
-        renderDistributorHome();
-      } else {
-        renderAdminAndSuperHome();
-      }
+      if (canDistribute) renderDistributorHome();
+      if (role !== "Distributor") renderAdminAndCentralHome();
+
       renderAllMatrices();
       renderLeaderboard();
       renderPledges();
@@ -881,16 +1011,14 @@
 
     function renderDistributorHome() {
       const sc = dashData.scorecard;
-
-      // Single Pending Report Lock
       const locked = dashData.hasPendingReport === true;
       document.getElementById("report-locked-banner").classList.toggle("hidden", !locked);
       document.getElementById("report-form-wrapper").classList.toggle("hidden", locked);
       document.getElementById("home-pending-report-banner").classList.toggle("hidden", !locked);
       if (locked && dashData.pendingReportInfo) {
         const info = dashData.pendingReportInfo;
-        document.getElementById("home-pending-report-sub").innerText = `Date: ${info.date} (${info.totalBooksQty} books) — awaiting Location Admin verification.`;
-        document.getElementById("report-locked-desc").innerText = `Your report for ${info.date} (${info.booksSummary}) is currently in the verification process. Please wait until your Location Admin verifies it before submitting another report.`;
+        document.getElementById("home-pending-report-sub").innerText = `Date: ${info.date} (${info.totalBooksQty} books) — awaiting verification.`;
+        document.getElementById("report-locked-desc").innerText = `Your report for ${info.date} (${info.booksSummary}) is currently in verification. Please wait until it is verified before submitting another report.`;
       }
 
       document.getElementById("stat-total-points").innerText = safeNum(sc.points.totalScore).toFixed(2);
@@ -917,7 +1045,7 @@
       document.getElementById("stat-books-dist").innerText = safeNum(sc.totalBooksDistributed);
       document.getElementById("stat-books-hand").innerText = safeNum(sc.booksInHand);
 
-      // UPDATED: Only show books where inHand > 0
+      // Hide zero-stock books
       const inHandBooks = (dashData.bookBreakdown || []).filter(b => b.inHand > 0);
       document.getElementById("book-breakdown-list").innerHTML = inHandBooks.length
         ? inHandBooks.map(b => `
@@ -935,11 +1063,10 @@
           <div class="flex space-x-1.5"><button type="button" onclick="respondHandshake('${h.transactionId}','ACCEPT')" class="bg-emerald-500 text-slate-950 text-[11px] font-extrabold px-3 py-1.5 rounded-lg">✓ Accept</button><button type="button" onclick="respondHandshake('${h.transactionId}','DECLINE')" class="bg-rose-500/20 text-rose-300 text-[11px] font-bold px-2.5 py-1.5 rounded-lg">✕</button></div>
         </div>`).join("");
     }
-    
-    function renderAdminAndSuperHome() {
-      const isSuper = activeSession.user.role === "Super_Admin";
 
-      // Pool Handshakes for Location Admin
+    function renderAdminAndCentralHome() {
+      const role = activeSession.user.role, isCentral = (role === "Super_Admin" || role === "Manager");
+
       const poolHs = (dashData.pendingAcceptances || []).filter(h => h.movementType === "SUPER_ADMIN_TO_ADMIN");
       document.getElementById("admin-pool-handshake-box").classList.toggle("hidden", poolHs.length === 0);
       document.getElementById("admin-pool-handshake-list").innerHTML = poolHs.map(h => `
@@ -948,8 +1075,8 @@
           <div class="flex space-x-1.5"><button type="button" onclick="respondHandshake('${h.transactionId}','ACCEPT')" class="bg-emerald-500 text-slate-950 text-[11px] font-extrabold px-3 py-1.5 rounded-lg">✓ Accept</button><button type="button" onclick="respondHandshake('${h.transactionId}','DECLINE')" class="bg-rose-500/20 text-rose-300 text-[11px] font-bold px-2.5 py-1.5 rounded-lg">✕</button></div>
         </div>`).join("");
 
-      if (isSuper && dashData.superAdminOverview) {
-        const s = dashData.superAdminOverview.centralBbtSummary;
+      if (isCentral && dashData.centralOverview) {
+        const s = dashData.centralOverview.centralBbtSummary;
         document.getElementById("sa-bbt-rec").innerText = s.totalBbtReceived;
         document.getElementById("sa-bbt-out").innerText = s.totalAssignedToLocs;
         document.getElementById("sa-bbt-avail").innerText = s.totalCentralAvail;
@@ -959,12 +1086,12 @@
             <span class="font-black px-1.5 py-0.5 rounded ${c.availableCentralStock > 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${c.availableCentralStock}/${c.bbtInwardStock}</span>
           </div>`).join("");
 
-        document.getElementById("sa-location-table-body").innerHTML = (dashData.superAdminOverview.locationSummaryTable || []).map(l => {
+        document.getElementById("sa-location-table-body").innerHTML = (dashData.centralOverview.locationSummaryTable || []).map(l => {
           const cat = l.assignedByCategory || {};
           const adminsHtml = (l.admins || []).map(a => `<span class="inline-flex items-center space-x-1 bg-slate-950 px-1.5 py-0.5 rounded-full border border-slate-800 mr-1">${avatarImg(a.picture, a.name, "w-4 h-4")}<span class="text-[9px] text-slate-300">${a.name}</span></span>`).join("");
           return `
-            <tr class="hover:bg-slate-950/60">
-              <td class="p-2.5"><p class="font-extrabold text-white">${l.locationName}</p><div class="mt-1 flex flex-wrap gap-0.5">${adminsHtml || '<span class="text-[9px] text-slate-500">No admin</span>'}</div><p class="text-[9px] text-slate-400 mt-0.5">MB:${cat["Maha-Big"]||0} B:${cat["Big"]||0} M:${cat["Medium"]||0} S:${cat["Small"]||0}</p></td>
+            <tr onclick="drillDownLocation('${l.locationName.replace(/'/g, "\\'")}')" class="hover:bg-slate-800/70 cursor-pointer">
+              <td class="p-2.5"><p class="font-extrabold text-white">${l.locationName} <span class="text-sky-400">→</span></p><div class="mt-1 flex flex-wrap gap-0.5">${adminsHtml || '<span class="text-[9px] text-slate-500">No admin</span>'}</div><p class="text-[9px] text-slate-400 mt-0.5">MB:${cat["Maha-Big"]||0} B:${cat["Big"]||0} M:${cat["Medium"]||0} S:${cat["Small"]||0}</p></td>
               <td class="p-2.5 text-right font-bold text-amber-400">${l.assigned}</td>
               <td class="p-2.5 text-right font-bold text-emerald-400">${l.distributed}</td>
               <td class="p-2.5 text-right font-bold text-sky-400">${l.returned}</td>
@@ -973,7 +1100,7 @@
         }).join("");
       }
 
-      if (!isSuper && dashData.locationAdminOverview) {
+      if (role === "Location_Admin" && dashData.locationAdminOverview) {
         const ls = dashData.locationAdminOverview.locationSummary;
         document.getElementById("la-loc-title").innerText = `🏛️ ${ls.locationName} Stock Summary`;
         document.getElementById("la-rec").innerText = ls.receivedFromSuper;
@@ -991,7 +1118,7 @@
         const devs = dashData.locationAdminOverview.devoteeSummaryTable || [];
         document.getElementById("la-devotee-table-body").innerHTML = devs.length ? devs.map(d => `
           <tr onclick="openHistoryPage('${d.devoteeId}')" class="hover:bg-slate-800/70 cursor-pointer">
-            <td class="p-2.5"><div class="flex items-center space-x-2">${avatarImg(d.picture, d.name, "w-7 h-7")}<div><p class="font-bold text-white">${d.name}</p><p class="text-[9px] text-purple-400 font-bold">${safeNum(d.totalScore).toFixed(1)} pts • Tap for History →</p></div></div></td>
+            <td class="p-2.5"><div class="flex items-center space-x-2">${avatarImg(d.picture, d.name, "w-7 h-7")}<div><p class="font-bold text-white">${d.name}</p><p class="text-[9px] text-purple-400 font-bold">${safeNum(d.totalScore).toFixed(1)} pts • History →</p></div></div></td>
             <td class="p-2.5 text-right font-bold text-sky-300">${d.booksIssued}</td>
             <td class="p-2.5 text-right font-bold text-emerald-400">${d.booksDistributed}</td>
             <td class="p-2.5 text-right font-bold text-slate-300">${d.booksReturned}</td>
@@ -1000,11 +1127,29 @@
       }
     }
 
+    function drillDownLocation(locationName) {
+      const box = document.getElementById("central-drilldown-box");
+      const tbody = document.getElementById("central-drilldown-body");
+      document.getElementById("central-drilldown-title").innerText = `👥 Distributors in ${locationName}`;
+      const list = (dashData?.centralOverview?.allDevoteesTable || []).filter(d => d.location.toLowerCase() === locationName.toLowerCase());
+      tbody.innerHTML = list.length ? list.map(d => `
+        <tr onclick="openHistoryPage('${d.devoteeId}')" class="hover:bg-slate-800/70 cursor-pointer">
+          <td class="p-2.5"><div class="flex items-center space-x-2">${avatarImg(d.picture, d.name, "w-7 h-7")}<div><p class="font-bold text-white">${d.name}</p><p class="text-[9px] text-purple-400 font-bold">${safeNum(d.totalScore).toFixed(1)} pts • Tap for History →</p></div></div></td>
+          <td class="p-2.5 text-right font-bold text-sky-300">${d.booksIssued}</td>
+          <td class="p-2.5 text-right font-bold text-emerald-400">${d.booksDistributed}</td>
+          <td class="p-2.5 text-right font-bold text-slate-300">${d.booksReturned}</td>
+          <td class="p-2.5 text-right font-black text-amber-400">${d.booksStillInHand}</td>
+        </tr>`).join("") : `<tr><td colspan="5" class="p-4 text-center text-slate-500">No distributors in ${locationName}.</td></tr>`;
+      box.classList.remove("hidden");
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
     // =========================================================
-    // HISTORY PAGE (SELF OR ADMIN CLICK-TO-VIEW DISTRIBUTOR)
+    // HISTORY PAGE + PER-BOOK SUMMARY TABLE + SCREENSHOT LINKS
     // =========================================================
 
     function openHistoryPage(targetDevoteeId) {
+      if (currentView !== "history") historyReturnView = currentView;
       historyTargetDevoteeId = targetDevoteeId || "";
       document.getElementById("hist-from").value = "";
       document.getElementById("hist-to").value = "";
@@ -1013,14 +1158,16 @@
     }
 
     function closeHistoryPage() {
-      if (activeSession.user.role === "Distributor") nav("dashboard", document.getElementById("bnav-home"));
-      else nav("admin", document.getElementById(activeSession.user.role === "Super_Admin" ? "bnav-sa-home" : "bnav-la-home"));
+      const role = activeSession.user.role;
+      if (historyReturnView === "admin") nav("admin", document.getElementById("bnav-central-home"));
+      else if (historyReturnView === "leaderboard") nav("leaderboard");
+      else if (role === "Super_Admin" || role === "Manager") nav("admin", document.getElementById("bnav-central-home"));
+      else nav("dashboard", document.getElementById("bnav-home"));
     }
 
     function applyHistoryPreset(preset) {
-      if (preset === "all") {
-        document.getElementById("hist-from").value = ""; document.getElementById("hist-to").value = "";
-      } else if (preset === "30d") {
+      if (preset === "all") { document.getElementById("hist-from").value = ""; document.getElementById("hist-to").value = ""; }
+      else if (preset === "30d") {
         const d = new Date(); d.setDate(d.getDate() - 30);
         document.getElementById("hist-from").value = d.toISOString().split("T")[0];
         document.getElementById("hist-to").value = todayIso();
@@ -1030,6 +1177,7 @@
 
     async function loadHistoryData() {
       const tbody = document.getElementById("history-table-body");
+      const bBody = document.getElementById("hist-book-summary-body");
       tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">Loading history...</td></tr>`;
       const res = await apiCall("GET_MY_HISTORY", {
         targetDevoteeId: historyTargetDevoteeId,
@@ -1041,11 +1189,21 @@
       const dev = res.data.devotee;
       document.getElementById("hist-avatar").src = avatarSrc(dev.picture, dev.fullName);
       document.getElementById("hist-name").innerText = dev.fullName;
-      document.getElementById("hist-sub").innerText = `${dev.location} • Day-by-Day Distribution History`;
+      document.getElementById("hist-sub").innerText = `${dev.location} • Book Summary & Daily History`;
       document.getElementById("hist-tot-pts").innerText = safeNum(dev.totalVerifiedPoints).toFixed(1);
       document.getElementById("hist-tot-books").innerText = safeNum(dev.totalVerifiedBooks);
       document.getElementById("hist-tot-laxmi").innerText = `₹${safeNum(dev.totalVerifiedLaxmi).toLocaleString()}`;
       document.getElementById("hist-tot-spon").innerText = `₹${safeNum(dev.totalVerifiedSpon).toLocaleString()}`;
+
+      const books = res.data.bookSummaryTable || [];
+      bBody.innerHTML = books.length ? books.map(b => `
+        <tr class="hover:bg-slate-950/60">
+          <td class="p-2.5 font-bold text-white">${b.title}</td>
+          <td class="p-2.5 text-right text-sky-300 font-bold">${b.issued}</td>
+          <td class="p-2.5 text-right text-emerald-400 font-bold">${b.distributed}</td>
+          <td class="p-2.5 text-right text-slate-300">${b.returned}</td>
+          <td class="p-2.5 text-right text-amber-400 font-black">${b.inHand}</td>
+        </tr>`).join("") : `<tr><td colspan="5" class="p-3 text-center text-slate-500">No books assigned yet.</td></tr>`;
 
       const rows = res.data.historyRows || [];
       if (!rows.length) { tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-500">No reports found in this date range.</td></tr>`; return; }
@@ -1055,65 +1213,69 @@
         const badge = isPending
           ? `<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-bold">⏳ Pending</span>`
           : `<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold">✓ Verified</span>`;
+        const lxProofs = (r.laxmiProofUrls || []).map((u, idx) => `<a href="${u}" target="_blank" class="inline-block mt-0.5 mr-1 text-[9px] text-sky-400 underline font-bold">📸 Proof${r.laxmiProofUrls.length > 1 ? idx + 1 : ""} ↗</a>`).join("");
+        const spProofs = (r.sponProofUrls || []).map((u, idx) => `<a href="${u}" target="_blank" class="inline-block mt-0.5 mr-1 text-[9px] text-sky-400 underline font-bold">📸 Spon${r.sponProofUrls.length > 1 ? idx + 1 : ""} ↗</a>`).join("");
+
         return `
           <tr class="hover:bg-slate-950/60 align-top">
             <td class="p-2.5 font-mono font-bold text-white whitespace-nowrap">${r.date}<div>${badge}</div></td>
             <td class="p-2.5 text-slate-200"><b class="text-emerald-400">${r.totalBooksQty}</b><div class="text-[10px] text-slate-400 mt-0.5">${r.booksSummaryText}</div></td>
-            <td class="p-2.5 whitespace-nowrap"><b class="text-white">₹${safeNum(r.laxmiDepot).toLocaleString()}</b><div class="text-[9px] text-slate-400">C:${r.laxmiCash} U:${r.laxmiOnline} E:${r.laxmiExpense}</div>${r.hasShortfall ? `<span class="text-[9px] text-rose-400 font-bold">⚠️ < ₹${r.expectedBookWorth}</span>` : ""}</td>
-            <td class="p-2.5 text-blue-300"><b class="text-blue-400">₹${safeNum(r.sponAmount).toLocaleString()}</b><div class="text-[9px] text-slate-400">${r.sponSummaryText}</div></td>
+            <td class="p-2.5 whitespace-nowrap"><b class="text-white">₹${safeNum(r.laxmiDepot).toLocaleString()}</b><div class="text-[9px] text-slate-400">C:${r.laxmiCash} U:${r.laxmiOnline} E:${r.laxmiExpense}</div>${r.hasShortfall ? `<div class="text-[9px] text-rose-400 font-bold">⚠️ < ₹${r.expectedBookWorth}</div>` : ""}${lxProofs}</td>
+            <td class="p-2.5 text-blue-300"><b class="text-blue-400">₹${safeNum(r.sponAmount).toLocaleString()}</b><div class="text-[9px] text-slate-400">${r.sponSummaryText}</div>${spProofs}</td>
             <td class="p-2.5 text-right whitespace-nowrap"><b class="text-purple-400">${safeNum(r.totalDayPoints).toFixed(1)} pts</b><div class="text-[10px] text-emerald-400">₹${safeNum(r.totalDayLaxmi).toLocaleString()}</div></td>
           </tr>`;
       }).join("");
     }
 
     // =========================================================
-    // MATRICES & DAILY REPORT (WITH EXPECTED LAXMI WARNING)
+    // MATRICES & DAILY REPORT (ZERO-STOCK HIDDEN)
     // =========================================================
 
     function renderAllMatrices() {
-      const isSuper = activeSession.user.role === "Super_Admin", ledgerMap = {}, poolMap = {};
+      const role = activeSession.user.role, isCentral = (role === "Super_Admin" || role === "Manager");
+      const ledgerMap = {}, poolMap = {};
       (dashData.bookBreakdown || []).forEach(b => { ledgerMap[b.id] = b; });
       (dashData.adminStockPool || []).forEach(p => { poolMap[p.id] = p; });
 
-      const buildRow = (c, prefix, maxCap, badgeHtml) => {
-        const dis = maxCap <= 0 && prefix !== "bbt";
-        return `
-          <div class="bg-slate-950 p-2.5 rounded-xl border ${dis ? 'border-slate-900 opacity-50' : 'border-slate-800'} flex justify-between items-center">
-            <div class="pr-2 min-w-0"><p class="text-xs font-bold text-white truncate">${c.title}</p><div class="flex items-center space-x-1.5 mt-0.5 text-[10px] text-slate-400"><span>₹${c.standardLaxmi} • ${c.points} pts</span>${badgeHtml}</div></div>
-            <div class="flex items-center space-x-1 shrink-0">
-              <button type="button" ${dis ? 'disabled' : ''} onclick="stepQty('${prefix}','${c.id}',-1)" class="w-7 h-7 rounded-lg bg-slate-800 text-white font-bold">−</button>
-              <input type="number" min="0" max="${maxCap}" value="0" ${dis ? 'disabled' : ''} id="${prefix}-qty-${c.id}" data-bookid="${c.id}" data-max="${maxCap}" data-price="${c.standardLaxmi}" data-pts="${c.points}" oninput="recalcMatrix('${prefix}')" class="${prefix}-book-qty w-12 h-7 bg-slate-900 border border-slate-700 rounded-lg text-center text-xs font-extrabold text-white outline-none">
-              <button type="button" ${dis ? 'disabled' : ''} onclick="stepQty('${prefix}','${c.id}',1)" class="w-7 h-7 rounded-lg bg-slate-800 text-amber-400 font-bold">+</button>
-            </div>
-          </div>`;
-      };
+      const buildRow = (c, prefix, maxCap, badgeHtml) => `
+        <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex justify-between items-center">
+          <div class="pr-2 min-w-0"><p class="text-xs font-bold text-white truncate">${c.title}</p><div class="flex items-center space-x-1.5 mt-0.5 text-[10px] text-slate-400"><span>₹${c.standardLaxmi} • ${c.points} pts</span>${badgeHtml}</div></div>
+          <div class="flex items-center space-x-1 shrink-0">
+            <button type="button" onclick="stepQty('${prefix}','${c.id}',-1)" class="w-7 h-7 rounded-lg bg-slate-800 text-white font-bold">−</button>
+            <input type="number" min="0" max="${maxCap}" value="0" id="${prefix}-qty-${c.id}" data-bookid="${c.id}" data-max="${maxCap}" data-price="${c.standardLaxmi}" data-pts="${c.points}" oninput="recalcMatrix('${prefix}')" class="${prefix}-book-qty w-12 h-7 bg-slate-900 border border-slate-700 rounded-lg text-center text-xs font-extrabold text-white outline-none">
+            <button type="button" onclick="stepQty('${prefix}','${c.id}',1)" class="w-7 h-7 rounded-lg bg-slate-800 text-amber-400 font-bold">+</button>
+          </div>
+        </div>`;
 
-      // UPDATED: Only show books with available stock > 0
-      if (activeSession.user.role === "Distributor") {
+      if (role === "Distributor" || role === "Location_Admin") {
         const availBooks = (dashData.catalog || []).filter(c => (ledgerMap[c.id]?.maxReturnable || 0) > 0);
         document.getElementById("rpt-books-matrix").innerHTML = availBooks.length
           ? availBooks.map(c => buildRow(c, "rpt", ledgerMap[c.id].maxReturnable, `<span class="text-emerald-400">• Avail: ${ledgerMap[c.id].maxReturnable}</span>`)).join("")
           : `<p class="text-xs text-slate-500 text-center py-3">No books currently in hand to report.</p>`;
         document.getElementById("ret-books-matrix").innerHTML = availBooks.length
           ? availBooks.map(c => buildRow(c, "ret", ledgerMap[c.id].maxReturnable, `<span class="text-emerald-400">• In Hand: ${ledgerMap[c.id].maxReturnable}</span>`)).join("")
-          : `<p class="text-xs text-slate-500 text-center py-3">No books available to return.</p>`;
-      } else {
-        if (!isSuper) {
-          const poolBooks = (dashData.catalog || []).filter(c => (poolMap[c.id]?.availablePool || 0) > 0);
-          document.getElementById("aret-books-matrix").innerHTML = poolBooks.length
-            ? poolBooks.map(c => buildRow(c, "aret", poolMap[c.id].availablePool, `<span class="text-sky-400">• Pool: ${poolMap[c.id].availablePool}</span>`)).join("")
-            : `<p class="text-xs text-slate-500 text-center py-3">No books available in location pool to return.</p>`;
-        }
-        const assignableBooks = (dashData.catalog || []).filter(c => (isSuper ? c.availableCentralStock : (poolMap[c.id]?.availablePool || 0)) > 0);
+          : `<p class="text-xs text-slate-500 text-center py-3">No personal books available to return.</p>`;
+      }
+
+      if (role === "Location_Admin") {
+        const poolBooks = (dashData.catalog || []).filter(c => (poolMap[c.id]?.availablePool || 0) > 0);
+        document.getElementById("aret-books-matrix").innerHTML = poolBooks.length
+          ? poolBooks.map(c => buildRow(c, "aret", poolMap[c.id].availablePool, `<span class="text-sky-400">• Pool: ${poolMap[c.id].availablePool}</span>`)).join("")
+          : `<p class="text-xs text-slate-500 text-center py-3">No books available in location pool to return.</p>`;
+      }
+
+      if (role !== "Distributor") {
+        const assignableBooks = (dashData.catalog || []).filter(c => (isCentral ? c.availableCentralStock : (poolMap[c.id]?.availablePool || 0)) > 0);
         document.getElementById("adm-books-matrix").innerHTML = assignableBooks.length
           ? assignableBooks.map(c => {
-              const cap = isSuper ? c.availableCentralStock : poolMap[c.id].availablePool;
+              const cap = isCentral ? c.availableCentralStock : poolMap[c.id].availablePool;
               return buildRow(c, "adm", cap, `<span class="text-amber-300">• Pool: ${cap}</span>`);
             }).join("")
           : `<p class="text-xs text-slate-500 text-center py-3">No stock currently available to assign.</p>`;
-        if (isSuper) {
-          document.getElementById("bbt-books-matrix").innerHTML = (dashData.catalog || []).map(c => buildRow(c, "bbt", 99999, `<span class="text-sky-300">• Avail: ${c.availableCentralStock}</span>`)).join("");
-        }
+      }
+
+      if (role === "Manager") {
+        document.getElementById("bbt-books-matrix").innerHTML = (dashData.catalog || []).map(c => buildRow(c, "bbt", 99999, `<span class="text-sky-300">• Avail: ${c.availableCentralStock}</span>`)).join("");
       }
     }
 
@@ -1147,12 +1309,11 @@
       const c = safeNum(document.getElementById("rpt-cash").value), o = safeNum(document.getElementById("rpt-online").value), ex = safeNum(document.getElementById("rpt-expense").value);
       const submitted = c + o + ex, remDue = dashData ? safeNum(dashData.scorecard.remainingUnsettledDue) : 0;
 
-      // Non-blocking Shortfall Warning
       const warn = document.getElementById("rpt-shortfall-warning");
       if (currentExpectedLaxmi > 0 && submitted < currentExpectedLaxmi) {
         const diff = currentExpectedLaxmi - submitted;
         warn.classList.remove("hidden");
-        warn.innerText = `⚠️ Warning: Submitted Lakshmi (₹${submitted.toLocaleString()}) is ₹${diff.toLocaleString()} less than the expected ₹${currentExpectedLaxmi.toLocaleString()} for these books. Your Location Admin will see this warning.`;
+        warn.innerText = `⚠️ Warning: Submitted Lakshmi (₹${submitted.toLocaleString()}) is ₹${diff.toLocaleString()} less than the expected ₹${currentExpectedLaxmi.toLocaleString()} for these books.`;
       } else warn.classList.add("hidden");
 
       const notice = document.getElementById("rpt-surplus-notice");
@@ -1188,12 +1349,12 @@
     }
 
     // =========================================================
-    // LEADERBOARD, PLEDGES, CHAT & UNIFIED ADMIN QUEUES
+    // LEADERBOARD, PLEDGES, CHAT & BIFURCATED QUEUES
     // =========================================================
 
     function renderLeaderboard() {
       const sortBy = document.getElementById("lb-sort").value, q = (document.getElementById("lb-search").value || "").toLowerCase();
-      const isAnyAdmin = activeSession.user.role !== "Distributor";
+      const role = activeSession.user.role, isAnyPriv = role !== "Distributor";
       const list = [...(dashData.leaderboard || [])].sort((a, b) => {
         if (sortBy === "books") return b.booksDistributed - a.booksDistributed || b.totalScore - a.totalScore;
         if (sortBy === "laxmi") return (b.verifiedLaxmi + b.verifiedSponsorship) - (a.verifiedLaxmi + a.verifiedSponsorship);
@@ -1212,7 +1373,7 @@
         </div>`).join("");
 
       document.getElementById("leaderboard-list").innerHTML = list.filter(u => u.name.toLowerCase().includes(q) || u.location.toLowerCase().includes(q)).map(u => {
-        const canInspect = isAnyAdmin && (activeSession.user.role === "Super_Admin" || u.location.toLowerCase() === activeSession.user.baseLocation.toLowerCase());
+        const canInspect = isAnyPriv && (role === "Super_Admin" || role === "Manager" || u.location.toLowerCase() === activeSession.user.baseLocation.toLowerCase());
         return `
           <div ${canInspect ? `onclick="openHistoryPage('${u.devoteeId}')"` : ""} class="bg-slate-950 px-3 py-2.5 rounded-xl border ${u.devoteeId === activeSession.user.devoteeId ? 'border-amber-500/60' : 'border-slate-800'} flex justify-between items-center text-xs ${canInspect ? 'cursor-pointer hover:bg-slate-900' : ''}">
             <div class="flex items-center space-x-2.5 min-w-0">
@@ -1229,8 +1390,8 @@
     }
 
     function renderPledges() {
-      const mp = dashData.pledges?.myPledge;
-      if (mp && activeSession.user.role === "Distributor") {
+      const mp = dashData.pledges?.myPledge, role = activeSession.user.role;
+      if (mp && (role === "Distributor" || role === "Location_Admin")) {
         document.getElementById("my-pledge-summary").classList.remove("hidden");
         document.getElementById("my-pledge-avatar").src = avatarSrc(mp.picture, mp.devoteeName);
         document.getElementById("my-pledge-name").innerText = mp.devoteeName;
@@ -1261,34 +1422,60 @@
     }
 
     function renderAdminQueues() {
-      if (activeSession.user.role === "Distributor") return;
-      const isSuper = activeSession.user.role === "Super_Admin", q = dashData.adminQueues || {};
+      const role = activeSession.user.role;
+      if (role === "Distributor") return;
+      const isSuper = role === "Super_Admin", isMgr = role === "Manager", isCentral = isSuper || isMgr;
+      const q = dashData.adminQueues || {};
       populateAssignDropdown();
 
       if (isSuper) {
         document.getElementById("super-locations-list").innerHTML = (dashData.locations || []).map(l => `
-          <div class="bg-slate-950 px-3 py-2 rounded-xl border border-slate-800 flex justify-between items-center">
-            <span class="font-bold ${l.isActive ? 'text-white' : 'text-slate-500 line-through'}">${l.name}</span>
-            <button type="button" onclick="toggleLocation('${l.id}', ${!l.isActive})" class="text-[10px] px-2 py-1 rounded-lg font-bold ${l.isActive ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">${l.isActive ? 'Disable' : 'Enable'}</button>
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+            <div class="flex justify-between items-center">
+              <div>
+                <span class="font-bold ${l.isActive ? 'text-white' : 'text-slate-500 line-through'}">${l.name}</span>
+                ${l.qrUrl ? `<a href="${l.qrUrl}" target="_blank" class="ml-2 text-[10px] text-emerald-400 underline font-bold">📲 View QR ↗</a>` : `<span class="ml-2 text-[10px] text-amber-400">⚠️ No QR</span>`}
+              </div>
+              <button type="button" onclick="toggleLocation('${l.id}', ${!l.isActive})" class="text-[10px] px-2 py-1 rounded-lg font-bold ${l.isActive ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">${l.isActive ? 'Disable' : 'Enable'}</button>
+            </div>
+            <div class="flex items-center space-x-2">
+              <input type="file" id="qr-file-${l.id}" accept="image/*" class="text-[10px] text-slate-400 flex-1 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-bold file:bg-slate-800 file:text-sky-300">
+              <button type="button" onclick="updateExistingLocationQr('${l.id}')" class="bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 font-bold px-2.5 py-1 rounded-lg text-[10px] shrink-0">📷 Save QR</button>
+            </div>
           </div>`).join("");
       }
 
-      // UPDATED: Editable Location dropdown on Pending User Approval cards
-      const locOpts = (uLoc) => (dashData.locations || []).filter(l => l.isActive !== false)
-        .map(l => `<option value="${l.name}" ${l.name.toLowerCase() === String(uLoc || "").toLowerCase() ? "selected" : ""}>${l.name}</option>`).join("");
+      if (!isMgr) {
+        const locOpts = (uLoc) => (dashData.locations || []).filter(l => l.isActive !== false)
+          .map(l => `<option value="${l.name}" ${l.name.toLowerCase() === String(uLoc || "").toLowerCase() ? "selected" : ""}>${l.name}</option>`).join("");
 
-      document.getElementById("q-users").innerHTML = (q.pendingUserApprovals || []).length ? q.pendingUserApprovals.map(u => `
-        <div class="bg-slate-950 p-3 rounded-xl border border-amber-500/40 space-y-2">
-          <div class="flex items-center space-x-2.5">${avatarImg(u.picture, u.fullName, "w-8 h-8")}<div><p class="font-bold text-white">${u.fullName}</p><p class="text-[10px] text-slate-400">${u.email} • 📞 ${u.contactNumber}</p></div></div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <select id="loc-sel-${u.devoteeId}" class="bg-slate-900 border border-sky-500/40 rounded-lg px-2 py-1 text-[10px] font-bold text-sky-300 outline-none">${locOpts(u.baseLocation)}</select>
-            ${isSuper ? `<select id="role-sel-${u.devoteeId}" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[10px] text-white"><option value="Distributor">Distributor</option><option value="Location_Admin">Location Admin</option></select>` : ""}
-            <button type="button" onclick="reviewUser('${u.devoteeId}','APPROVE')" class="bg-emerald-500 text-slate-950 font-extrabold px-3 py-1 rounded-lg text-[11px]">✓ Approve</button>
-            <button type="button" onclick="reviewUser('${u.devoteeId}','REJECT')" class="bg-rose-500/20 text-rose-300 font-bold px-2.5 py-1 rounded-lg text-[11px]">✕ Reject</button>
-          </div>
-        </div>`).join("") : "No pending user approvals.";
+        document.getElementById("q-users").innerHTML = (q.pendingUserApprovals || []).length ? q.pendingUserApprovals.map(u => `
+          <div class="bg-slate-950 p-3 rounded-xl border border-amber-500/40 space-y-2">
+            <div class="flex items-center space-x-2.5">${avatarImg(u.picture, u.fullName, "w-8 h-8")}<div><p class="font-bold text-white">${u.fullName}</p><p class="text-[10px] text-slate-400">${u.email} • 📞 ${u.contactNumber}</p></div></div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <select id="loc-sel-${u.devoteeId}" class="bg-slate-900 border border-sky-500/40 rounded-lg px-2 py-1 text-[10px] font-bold text-sky-300 outline-none">${locOpts(u.baseLocation)}</select>
+              ${isSuper ? `<select id="role-sel-${u.devoteeId}" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[10px] text-white"><option value="Distributor">Distributor</option><option value="Location_Admin">Location Admin</option><option value="Manager">Manager</option></select>` : ""}
+              <button type="button" onclick="reviewUser('${u.devoteeId}','APPROVE')" class="bg-emerald-500 text-slate-950 font-extrabold px-3 py-1 rounded-lg text-[11px]">✓ Approve</button>
+              <button type="button" onclick="reviewUser('${u.devoteeId}','REJECT')" class="bg-rose-500/20 text-rose-300 font-bold px-2.5 py-1 rounded-lg text-[11px]">✕ Reject</button>
+            </div>
+          </div>`).join("") : "No pending user approvals.";
 
-      // UNIFIED VERIFICATION QUEUE (Books + Laxmi + Sponsorship in 1 card, 1 click)
+        document.getElementById("q-pledges").innerHTML = (q.pendingPledgeEdits || []).length ? q.pendingPledgeEdits.map(p => `
+          <div class="bg-slate-950 p-3 rounded-xl border border-amber-500/40 flex justify-between items-center">
+            <div class="flex items-center space-x-2">${avatarImg(p.picture, p.devoteeName, "w-7 h-7")}<div><p class="font-bold text-white">${p.devoteeName} (${p.bgPledgeCount} BG)</p><p class="text-[10px] text-slate-400">"${p.requestNote}"</p></div></div>
+            <div class="flex space-x-1.5"><button type="button" onclick="reviewPledge('${p.pledgeId}','APPROVE')" class="bg-emerald-500 text-slate-950 font-bold px-2.5 py-1 rounded">Allow</button><button type="button" onclick="reviewPledge('${p.pledgeId}','DECLINE')" class="bg-rose-500/20 text-rose-300 font-bold px-2.5 py-1 rounded">✕</button></div>
+          </div>`).join("") : "No pledge edit requests.";
+
+        if (isSuper) {
+          document.getElementById("q-incomplete").innerHTML = (q.incompleteSignups || []).length ? q.incompleteSignups.map(u => `
+            <div class="bg-slate-950/60 px-2.5 py-1.5 rounded-lg border border-slate-800 flex items-center space-x-2 text-[10px]">
+              ${avatarImg(u.picture, u.fullName, "w-5 h-5")}
+              <span class="text-slate-300 font-semibold">${u.fullName}</span>
+              <span class="text-slate-500">(${u.email})</span>
+            </div>`).join("") : "None.";
+        }
+      }
+
       document.getElementById("q-unified-reports").innerHTML = (q.unifiedPendingReports || []).length ? q.unifiedPendingReports.map(r => {
         const lxHtml = r.laxmi
           ? `<div class="text-[10px] text-amber-300">💰 <b>Book Laxmi:</b> Depot ₹${r.laxmi.grossDepot} (Cash ₹${r.laxmi.cash}, UPI ₹${r.laxmi.online}, Exp ₹${r.laxmi.expense}) ${r.laxmi.proofUrl ? `<a href="${r.laxmi.proofUrl}" target="_blank" class="text-sky-400 underline ml-1">📸 Screenshot ↗</a>` : ""}</div>`
@@ -1300,9 +1487,7 @@
           ? `<div class="bg-rose-950/70 border border-rose-500/50 text-rose-300 px-2.5 py-1.5 rounded-lg text-[10px] font-bold">⚠️ ${r.shortfallWarning}</div>` : "";
         return `
           <div class="bg-slate-950 p-3.5 rounded-xl border ${r.laxmiShortfall > 0 ? 'border-rose-500/60' : 'border-purple-500/40'} space-y-2">
-            <div class="flex justify-between items-center">
-              <div class="flex items-center space-x-2">${avatarImg(r.devoteePicture, r.devoteeName, "w-8 h-8")}<div><p class="font-bold text-white">${r.devoteeName} <span class="text-sky-300">(${r.location})</span></p><p class="text-[10px] text-amber-300 font-mono">📅 ${r.date} • ${r.reportId}</p></div></div>
-            </div>
+            <div class="flex items-center space-x-2">${avatarImg(r.devoteePicture, r.devoteeName, "w-8 h-8")}<div><p class="font-bold text-white">${r.devoteeName} <span class="text-sky-300">(${r.location})</span></p><p class="text-[10px] text-amber-300 font-mono">📅 ${r.date} • ${r.reportId}</p></div></div>
             <div class="text-[11px] text-emerald-400">📚 <b>Books (${r.totalBooksQty}):</b> ${r.booksSummary} <span class="text-slate-400">(Exp. ₹${r.expectedBookWorth})</span></div>
             ${lxHtml}${spHtml}${warnHtml}
             <div class="flex space-x-2 pt-1">
@@ -1318,7 +1503,7 @@
           <div class="flex space-x-1.5"><button type="button" onclick="reviewReturn('${r.transactionId}','CONFIRM')" class="bg-emerald-500 text-slate-950 font-extrabold px-2.5 py-1.5 rounded-lg">✓</button><button type="button" onclick="reviewReturn('${r.transactionId}','DECLINE')" class="bg-rose-500/20 text-rose-300 font-bold px-2.5 py-1.5 rounded-lg">✕</button></div>
         </div>`).join("") : "No pending devotee returns.";
 
-      if (isSuper) {
+      if (isCentral) {
         document.getElementById("q-loc-returns").innerHTML = (q.pendingLocationReturns || []).length ? q.pendingLocationReturns.map(r => `
           <div class="bg-slate-950 p-3 rounded-xl border border-sky-500/40 flex justify-between items-center gap-2">
             <div><p class="font-bold text-white">${r.location} (${r.fromAdminName})</p><p class="text-[10px] text-sky-300">Returning ${r.quantity} × ${r.bookTitle} to Central BBT</p></div>
@@ -1331,24 +1516,19 @@
           <div class="flex items-center space-x-2">${avatarImg(d.picture, d.devoteeName, "w-7 h-7")}<p class="font-bold text-white">${d.devoteeName} declined ${d.quantity} × ${d.bookTitle}</p></div>
           <div class="flex items-center space-x-2"><input type="number" id="dq-${d.transactionId}" value="${d.quantity}" min="1" class="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"><button type="button" onclick="resolveDispute('${d.transactionId}','RESEND')" class="bg-amber-500 text-slate-950 font-bold px-2.5 py-1 rounded">Resend</button><button type="button" onclick="resolveDispute('${d.transactionId}','CANCEL')" class="bg-rose-500/20 text-rose-300 font-bold px-2 py-1 rounded">Cancel</button></div>
         </div>`).join("") : "No disputed issuances.";
-
-      document.getElementById("q-pledges").innerHTML = (q.pendingPledgeEdits || []).length ? q.pendingPledgeEdits.map(p => `
-        <div class="bg-slate-950 p-3 rounded-xl border border-amber-500/40 flex justify-between items-center">
-          <div class="flex items-center space-x-2">${avatarImg(p.picture, p.devoteeName, "w-7 h-7")}<div><p class="font-bold text-white">${p.devoteeName} (${p.bgPledgeCount} BG)</p><p class="text-[10px] text-slate-400">"${p.requestNote}"</p></div></div>
-          <div class="flex space-x-1.5"><button type="button" onclick="reviewPledge('${p.pledgeId}','APPROVE')" class="bg-emerald-500 text-slate-950 font-bold px-2.5 py-1 rounded">Allow</button><button type="button" onclick="reviewPledge('${p.pledgeId}','DECLINE')" class="bg-rose-500/20 text-rose-300 font-bold px-2.5 py-1 rounded">✕</button></div>
-        </div>`).join("") : "No pledge edit requests.";
     }
 
     function populateAssignDropdown() {
-      const sel = document.getElementById("adm-target-user"), isSuper = activeSession.user.role === "Super_Admin";
-      const override = isSuper && document.getElementById("adm-direct-override").checked;
-      const list = (isSuper && !override) ? (dashData.locationAdmins || []) : (dashData.devotees || []);
-      sel.innerHTML = `<option value="">-- Select ${(isSuper && !override) ? "Location Admin" : "Distributor"} (${list.length}) --</option>` + list.map(u => `<option value="${u.id}">${u.name} — ${u.location}</option>`).join("");
+      const sel = document.getElementById("adm-target-user"), role = activeSession.user.role;
+      const isCentral = (role === "Super_Admin" || role === "Manager");
+      const override = isCentral && document.getElementById("adm-direct-override").checked;
+      const list = (isCentral && !override) ? (dashData.locationAdmins || []) : (dashData.devotees || []);
+      sel.innerHTML = `<option value="">-- Select ${(isCentral && !override) ? "Location Admin" : "Distributor"} (${list.length}) --</option>` + list.map(u => `<option value="${u.id}">${u.name} — ${u.location}</option>`).join("");
     }
 
     function renderChatDropdownsAndMedia() {
       const role = activeSession.user.role, sel = document.getElementById("admin-chat-thread"), vLoc = document.getElementById("vid-target-loc");
-      if (role === "Super_Admin") {
+      if (role === "Super_Admin" || role === "Manager") {
         const prev = sel.value || "ALL";
         sel.innerHTML = `<option value="ALL">📢 Broadcast ALL</option>` + (dashData.locations || []).map(l => `<option value="LOC:${l.name}">📍 Loc: ${l.name}</option>`).join("") + (dashData.devotees || []).map(d => `<option value="${d.id}">💬 ${d.name} (${d.location})</option>`).join("");
         sel.value = prev;
@@ -1384,8 +1564,8 @@
 
     function renderChatMessages() {
       const box = document.getElementById("chat-messages-box"), msgs = dashData?.chatAndMedia?.messages || [];
-      const isAnyAdmin = activeSession.user.role !== "Distributor", sel = document.getElementById("admin-chat-thread").value;
-      const filtered = !isAnyAdmin || sel === "ALL" ? msgs : msgs.filter(m => m.threadDevoteeId === sel || m.senderId === sel);
+      const isAnyPriv = activeSession.user.role !== "Distributor", sel = document.getElementById("admin-chat-thread").value;
+      const filtered = !isAnyPriv || sel === "ALL" ? msgs : msgs.filter(m => m.threadDevoteeId === sel || m.senderId === sel);
       box.innerHTML = filtered.length ? filtered.map(m => {
         const me = m.senderId === activeSession.user.devoteeId;
         return `<div class="flex ${me ? 'justify-end' : 'justify-start'} items-end space-x-1.5">${!me ? avatarImg(m.senderPicture, m.senderName, "w-6 h-6") : ""}<div class="max-w-[82%] rounded-2xl px-3 py-2 ${me ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-white'}"><p class="text-[10px] font-extrabold opacity-80">${m.senderName} (${m.senderRole.replace('_', ' ')})</p><p class="text-xs">${m.messageText}</p><span class="text-[9px] opacity-60 block text-right">${m.timestamp}</span></div></div>`;
@@ -1434,7 +1614,7 @@
       const booksArray = []; document.querySelectorAll(".aret-book-qty").forEach(i => { const q = parseInt(i.value, 10) || 0; if (q > 0) booksArray.push({ bookId: i.dataset.bookid, quantity: q }); });
       if (!booksArray.length) return showToast("Enter pool return quantity > 0.");
       showToast("Sending pool return..."); const r = await apiCall("ADMIN_RETURN_TO_SUPER", { booksArray, remarks: document.getElementById("aret-remarks").value });
-      if (r?.success) { showToast("Sent to Super Admin!"); resetMatrix("aret"); document.getElementById("aret-remarks").value = ""; loadDashboard(); } else showToast(r?.error || "Failed.");
+      if (r?.success) { showToast("Sent to Central BBT!"); resetMatrix("aret"); document.getElementById("aret-remarks").value = ""; loadDashboard(); } else showToast(r?.error || "Failed.");
     }
     async function handleAdminIssue(e) {
       e.preventDefault();
@@ -1451,15 +1631,31 @@
       showToast("Adding BBT Stock..."); const r = await apiCall("ADMIN_ADD_BBT_STOCK", { booksArray, remarks: document.getElementById("bbt-remarks").value });
       if (r?.success) { showToast(`Added ${r.totalAddedCopies} copies!`); resetMatrix("bbt"); document.getElementById("bbt-remarks").value = ""; loadDashboard(); } else showToast(r?.error || "Failed.");
     }
-    async function handleAddLocation(e) { e.preventDefault(); const r = await apiCall("SUPER_ADMIN_ADD_LOCATION", { locationName: document.getElementById("new-loc-name").value.trim() }); if (r?.success) { showToast("Location added!"); document.getElementById("new-loc-name").value = ""; loadDashboard(); } else showToast(r?.error || "Failed."); }
+    async function handleAddLocation(e) {
+      e.preventDefault();
+      const btn = document.getElementById("add-loc-btn"); btn.disabled = true; showToast("Creating location...");
+      const qrFile = document.getElementById("new-loc-qr").files[0];
+      const r = await apiCall("SUPER_ADMIN_ADD_LOCATION", {
+        locationName: document.getElementById("new-loc-name").value.trim(),
+        qrBase64: qrFile ? await fileToBase64(qrFile) : ""
+      });
+      btn.disabled = false;
+      if (r?.success) { showToast("Location & QR saved!"); e.target.reset(); loadDashboard(); } else showToast(r?.error || "Failed.");
+    }
+    async function updateExistingLocationQr(locationId) {
+      const f = document.getElementById(`qr-file-${locationId}`)?.files[0];
+      if (!f) return showToast("Select a QR image file first.");
+      showToast("Uploading QR...");
+      const r = await apiCall("SUPER_ADMIN_UPDATE_LOCATION_QR", { locationId, qrBase64: await fileToBase64(f) });
+      if (r?.success) { showToast("QR Code updated!"); loadDashboard(); } else showToast(r?.error || "Failed.");
+    }
     async function toggleLocation(locationId, isActive) { const r = await apiCall("SUPER_ADMIN_TOGGLE_LOCATION", { locationId, isActive }); if (r?.success) loadDashboard(); }
     async function reviewUser(targetDevoteeId, decision) {
       const assignedRole = document.getElementById(`role-sel-${targetDevoteeId}`)?.value || "";
       const updatedLocation = document.getElementById(`loc-sel-${targetDevoteeId}`)?.value || "";
       if (decision === "REJECT") return openRecheckModal("Reject Registration", "Reason:", async reason => { const r = await apiCall("APPROVE_OR_REJECT_USER", { targetDevoteeId, decision, reason }); if (r?.success) { showToast("Rejected."); loadDashboard(); } });
-      showToast("Approving...");
-      const r = await apiCall("APPROVE_OR_REJECT_USER", { targetDevoteeId, decision, assignedRole, updatedLocation });
-      if (r?.success) { showToast("User Approved!"); loadDashboard(); }
+      showToast("Approving..."); const r = await apiCall("APPROVE_OR_REJECT_USER", { targetDevoteeId, decision, assignedRole, updatedLocation });
+      if (r?.success) { showToast("User Approved!"); loadDashboard(); } else showToast(r?.error || "Failed.");
     }
     async function reviewUnifiedReport(reportId, decision) {
       if (decision === "DECLINE") return openRecheckModal("Decline Daily Report", "Reason (distributor will be unlocked to submit a fresh report):", async reason => { const r = await apiCall("ADMIN_REVIEW_UNIFIED_REPORT", { reportId, decision, reason }); if (r?.success) { showToast("Report declined."); loadDashboard(); } });
@@ -1488,7 +1684,7 @@
       if (!f && !url) return showToast("Paste a link or select a video.");
       if (f && f.size > 26 * 1024 * 1024) return showToast("Max video size is 25 MB.");
       const btn = document.getElementById("vid-submit-btn"); btn.disabled = true; showToast("Publishing video...");
-      const r = await apiCall("POST_VIDEO_BROADCAST", { title: document.getElementById("vid-title").value.trim(), targetLocation: activeSession.user.role === "Super_Admin" ? document.getElementById("vid-target-loc").value : activeSession.user.baseLocation, videoUrl: url, videoBase64: f ? await fileToBase64(f) : null, videoFileName: f ? f.name : "" });
+      const r = await apiCall("POST_VIDEO_BROADCAST", { title: document.getElementById("vid-title").value.trim(), targetLocation: (activeSession.user.role === "Super_Admin" || activeSession.user.role === "Manager") ? document.getElementById("vid-target-loc").value : activeSession.user.baseLocation, videoUrl: url, videoBase64: f ? await fileToBase64(f) : null, videoFileName: f ? f.name : "" });
       btn.disabled = false; if (r?.success) { showToast("Video published!"); e.target.reset(); loadDashboard(); } else showToast(r?.error || "Failed.");
     }
 
