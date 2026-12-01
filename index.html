@@ -17,7 +17,7 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans pb-24">
 
-  <!-- TOAST NOTIFICATION -->
+  <!-- TOAST -->
   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 bg-amber-500 text-slate-950 px-5 py-2.5 rounded-full font-extrabold text-xs shadow-2xl hidden z-50 text-center max-w-xs"></div>
 
   <!-- REASON / RECHECK MODAL -->
@@ -67,7 +67,7 @@
     </div>
   </div>
 
-  <!-- 2. ONBOARDING VIEW (Pending_Profile) -->
+  <!-- 2. ONBOARDING VIEW -->
   <div id="view-onboarding" class="hidden flex flex-col items-center justify-center min-h-screen p-4">
     <div class="bg-slate-900 border border-amber-500/40 p-6 rounded-3xl shadow-2xl max-w-md w-full space-y-4">
       <div class="text-center">
@@ -76,30 +76,12 @@
         <p class="text-xs text-slate-400">Fill your details & Bhagavad Gita Sankalpa for Admin approval</p>
       </div>
       <form onsubmit="handleOnboardingSubmit(event)" class="space-y-3">
-        <div>
-          <label class="text-xs text-slate-400 block mb-1">Full Name</label>
-          <input type="text" id="ob-name" required class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm text-white outline-none">
-        </div>
-        <div>
-          <label class="text-xs text-slate-400 block mb-1">Google Email</label>
-          <input type="email" id="ob-email" readonly class="w-full bg-slate-950/60 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-400 outline-none">
-        </div>
-        <div>
-          <label class="text-xs text-slate-300 font-bold block mb-1">Contact Number (10-Digit Mobile)</label>
-          <input type="tel" id="ob-phone" placeholder="e.g. 9811223344" maxlength="10" required class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm text-white outline-none focus:border-amber-500">
-        </div>
-        <div>
-          <label class="text-xs text-slate-300 font-bold block mb-1">Location / Category</label>
-          <select id="ob-location" required class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm text-white outline-none focus:border-amber-500"></select>
-        </div>
-        <div>
-          <label class="text-xs text-amber-400 font-bold block mb-1">Bhagavad Gita Pledge (No. of Gitas)</label>
-          <input type="number" id="ob-pledge" min="1" placeholder="e.g. 108" required class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-base font-black text-amber-400 outline-none">
-        </div>
-        <div>
-          <label class="text-xs text-slate-400 block mb-1">Sankalpa Note (Optional)</label>
-          <input type="text" id="ob-note" placeholder="For the pleasure of Srila Prabhupada" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white outline-none">
-        </div>
+        <div><label class="text-xs text-slate-400 block mb-1">Full Name</label><input type="text" id="ob-name" required class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm text-white outline-none"></div>
+        <div><label class="text-xs text-slate-400 block mb-1">Google Email</label><input type="email" id="ob-email" readonly class="w-full bg-slate-950/60 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-400 outline-none"></div>
+        <div><label class="text-xs text-slate-300 font-bold block mb-1">Contact Number (10-Digit Mobile)</label><input type="tel" id="ob-phone" placeholder="e.g. 9811223344" maxlength="10" required class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm text-white outline-none focus:border-amber-500"></div>
+        <div><label class="text-xs text-slate-300 font-bold block mb-1">Location / Category</label><select id="ob-location" required class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm text-white outline-none focus:border-amber-500"></select></div>
+        <div><label class="text-xs text-amber-400 font-bold block mb-1">Bhagavad Gita Pledge (No. of Gitas)</label><input type="number" id="ob-pledge" min="1" placeholder="e.g. 108" required class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-base font-black text-amber-400 outline-none"></div>
+        <div><label class="text-xs text-slate-400 block mb-1">Sankalpa Note (Optional)</label><input type="text" id="ob-note" placeholder="For the pleasure of Srila Prabhupada" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white outline-none"></div>
         <button type="submit" id="ob-submit-btn" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-3 rounded-xl text-sm">Submit for Admin Approval</button>
         <button type="button" onclick="logout()" class="w-full py-2 text-xs text-rose-400">Sign Out</button>
       </form>
@@ -159,7 +141,6 @@
 
       <!-- ========================================== -->
       <!-- VIEW 1: PERSONAL DISTRIBUTOR DASHBOARD     -->
-      <!-- (Distributor + Dual-Role Location_Admin)   -->
       <!-- ========================================== -->
       <section id="view-dashboard" class="app-view space-y-4">
         <div class="grid grid-cols-2 gap-2.5">
@@ -187,6 +168,7 @@
           <div id="handshake-list" class="space-y-2"></div>
         </div>
 
+        <!-- Score & Clickable Sponsorship Card -->
         <div class="grid grid-cols-2 gap-3">
           <div class="bg-gradient-to-br from-purple-900/50 to-slate-900 p-4 rounded-2xl border border-purple-500/30">
             <span class="text-[10px] font-bold uppercase text-purple-300 block">1. Marathon Score</span>
@@ -194,25 +176,30 @@
               <span id="stat-total-points" class="text-3xl font-black text-white">0.0</span>
               <span class="text-xs text-purple-300">pts</span>
             </div>
-            <div class="mt-2 pt-2 border-t border-purple-500/20 text-[10px] text-slate-300 flex justify-between">
-              <span>Books: <b id="stat-book-points" class="text-white">0</b></span>
-              <span>Spon: <b id="stat-spon-points" class="text-white">0</b></span>
+            <div class="mt-2 pt-2 border-t border-purple-500/20 text-[9px] text-slate-300 flex justify-between">
+              <span>Bk:<b id="stat-book-points" class="text-white">0</b></span>
+              <span>Sp:<b id="stat-spon-points" class="text-white">0</b></span>
+              <span>Ex:<b id="stat-extra-points" class="text-emerald-300">0</b></span>
             </div>
           </div>
-          <div class="bg-gradient-to-br from-blue-900/50 to-slate-900 p-4 rounded-2xl border border-blue-500/30">
-            <span class="text-[10px] font-bold uppercase text-blue-300 block">2. Sponsorship Laxmi</span>
+          <div onclick="openSponsorshipView()" class="bg-gradient-to-br from-blue-900/50 to-slate-900 hover:border-blue-400 p-4 rounded-2xl border border-blue-500/40 cursor-pointer transition">
+            <div class="flex justify-between items-center">
+              <span class="text-[10px] font-bold uppercase text-blue-300">2. Sponsorships</span>
+              <span class="text-[10px] text-sky-300 font-bold">View →</span>
+            </div>
             <span id="stat-spon-verified" class="text-2xl font-black text-white block mt-1">₹0</span>
             <div class="mt-2 pt-2 border-t border-blue-500/20 text-[10px] text-slate-300 flex justify-between">
-              <span>Pending: <b id="stat-spon-pending" class="text-amber-300">₹0</b></span>
+              <span>Pend: <b id="stat-spon-pending" class="text-amber-300">₹0</b></span>
               <span>Donors: <b id="stat-spon-count" class="text-white">0</b></span>
             </div>
           </div>
         </div>
 
+        <!-- Book Distribution Laxmi + Extra Laxmi Card -->
         <div class="bg-slate-900 p-4 rounded-2xl border border-amber-500/30 space-y-3">
           <div class="flex justify-between items-center">
             <div>
-              <span class="text-[10px] font-bold uppercase text-amber-400 block">3. Book Distribution Laxmi (Total)</span>
+              <span class="text-[10px] font-bold uppercase text-amber-400 block">3. Book Distribution Laxmi (Collected)</span>
               <span id="stat-laxmi-total" class="text-2xl font-black text-white">₹0</span>
               <span class="text-[10px] text-slate-400 ml-1">(Depot: <b id="stat-laxmi-depot" class="text-amber-300">₹0</b>)</span>
             </div>
@@ -227,8 +214,12 @@
             <div class="bg-slate-950 p-2 rounded-xl border border-slate-800"><span class="text-[10px] text-slate-400 block">🧾 Expense</span><span id="stat-laxmi-expense" class="text-xs font-extrabold text-rose-400">₹0</span></div>
           </div>
           <div class="bg-slate-950 px-3 py-2 rounded-xl border border-slate-800 flex justify-between items-center text-[11px]">
-            <span class="text-slate-400">Book Worth Liability: <b id="stat-book-worth" class="text-slate-200">₹0</b></span>
+            <span class="text-slate-400">Book Worth (Liability): <b id="stat-book-worth" class="text-slate-200">₹0</b></span>
             <span id="stat-settlement-badge" class="font-extrabold text-emerald-400">Due: ₹0</span>
+          </div>
+          <div id="stat-extra-laxmi-banner" class="hidden bg-emerald-950/50 border border-emerald-500/40 px-3 py-2 rounded-xl flex justify-between items-center text-[11px]">
+            <span class="text-emerald-300 font-bold">✨ Extra Laxmi Collected: <b id="stat-extra-laxmi-amt" class="text-white">₹0</b></span>
+            <span id="stat-extra-laxmi-pts" class="font-black text-purple-300">+0.0 pts</span>
           </div>
         </div>
 
@@ -266,7 +257,6 @@
           <div class="bg-slate-900 p-2.5 rounded-xl border border-blue-500/30"><span class="text-[9px] text-slate-400 block uppercase">Spon</span><b id="hist-tot-spon" class="text-sm text-blue-400">₹0</b></div>
         </div>
 
-        <!-- Per-Book Summary Table (Only assigned books shown) -->
         <div class="bg-slate-900 rounded-2xl border border-emerald-500/30 overflow-hidden shadow-lg">
           <div class="px-3.5 py-2.5 border-b border-slate-800 bg-slate-950/60">
             <h4 class="text-[11px] font-extrabold uppercase text-emerald-400">📚 Book-Wise Inventory & Distribution Summary</h4>
@@ -274,17 +264,9 @@
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-[11px]">
               <thead class="bg-slate-950 text-[9px] uppercase text-slate-400 border-b border-slate-800">
-                <tr>
-                  <th class="p-2.5">Book Name</th>
-                  <th class="p-2.5 text-right">Issued</th>
-                  <th class="p-2.5 text-right">Dist.</th>
-                  <th class="p-2.5 text-right">Ret.</th>
-                  <th class="p-2.5 text-right">In Hand</th>
-                </tr>
+                <tr><th class="p-2.5">Book Name</th><th class="p-2.5 text-right">Issued</th><th class="p-2.5 text-right">Dist.</th><th class="p-2.5 text-right">Ret.</th><th class="p-2.5 text-right">In Hand</th></tr>
               </thead>
-              <tbody id="hist-book-summary-body" class="divide-y divide-slate-800">
-                <tr><td colspan="5" class="p-3 text-center text-slate-500">Loading...</td></tr>
-              </tbody>
+              <tbody id="hist-book-summary-body" class="divide-y divide-slate-800"></tbody>
             </table>
           </div>
         </div>
@@ -305,17 +287,9 @@
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead class="bg-slate-950 text-[10px] uppercase text-slate-400 border-b border-slate-800">
-                <tr>
-                  <th class="p-2.5">Date & Status</th>
-                  <th class="p-2.5">Books</th>
-                  <th class="p-2.5">Book Laxmi & Proof</th>
-                  <th class="p-2.5">Spon & Proof</th>
-                  <th class="p-2.5 text-right">Effort</th>
-                </tr>
+                <tr><th class="p-2.5">Date & Status</th><th class="p-2.5">Books</th><th class="p-2.5">Book Laxmi & Proofs</th><th class="p-2.5">Spon & Proofs</th><th class="p-2.5 text-right">Effort</th></tr>
               </thead>
-              <tbody id="history-table-body" class="divide-y divide-slate-800 text-[11px]">
-                <tr><td colspan="5" class="p-6 text-center text-slate-500">Loading history...</td></tr>
-              </tbody>
+              <tbody id="history-table-body" class="divide-y divide-slate-800 text-[11px]"></tbody>
             </table>
           </div>
         </div>
@@ -328,7 +302,7 @@
         <div id="report-locked-banner" class="hidden bg-slate-900 border-2 border-amber-500/50 p-6 rounded-3xl text-center space-y-4 shadow-xl">
           <div class="text-4xl">⏳</div>
           <h3 class="text-base font-extrabold text-amber-400">Previous Report in Verification</h3>
-          <p id="report-locked-desc" class="text-xs text-slate-300 leading-relaxed">Your previous report is currently in the verification process. Please wait until it is verified before submitting another report.</p>
+          <p id="report-locked-desc" class="text-xs text-slate-300 leading-relaxed">Your previous report is currently in verification. Please wait until it is verified before submitting another report.</p>
           <button type="button" onclick="openHistoryPage('')" class="w-full bg-amber-500 text-slate-950 font-extrabold py-3 rounded-xl text-xs">📜 Check Status in My History</button>
         </div>
 
@@ -347,6 +321,7 @@
               <input type="date" id="rpt-date" required class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm font-bold text-white outline-none">
             </div>
 
+            <!-- SECTION 1: BOOKS DISTRIBUTED -->
             <div class="space-y-2.5 pt-2 border-t border-slate-800">
               <div class="flex justify-between items-center">
                 <h4 class="text-xs font-extrabold uppercase text-emerald-400">1. Books Distributed</h4>
@@ -359,38 +334,59 @@
               </div>
             </div>
 
+            <!-- SECTION 2: BOOK DISTRIBUTION LAXMI (WITH REMARKS + SEPARATE EXPENSE UPLOADER) -->
             <div class="space-y-3 pt-3 border-t border-slate-800">
               <div class="flex justify-between items-center">
                 <h4 class="text-xs font-extrabold uppercase text-amber-400">2. Book Distribution Laxmi</h4>
                 <span class="text-[10px] text-slate-400">Rem. Due: <b id="rpt-rem-due" class="text-amber-300">₹0</b></span>
               </div>
-              <div class="grid grid-cols-3 gap-2">
-                <div><label class="text-[10px] text-emerald-400 font-bold block mb-1">💵 Cash (₹)</label><input type="number" id="rpt-cash" value="0" min="0" oninput="updateReportLaxmiPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm font-bold outline-none"></div>
-                <div><label class="text-[10px] text-sky-400 font-bold block mb-1">📱 Online (₹)</label><input type="number" id="rpt-online" value="0" min="0" oninput="updateReportLaxmiPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm font-bold outline-none"></div>
-                <div><label class="text-[10px] text-rose-400 font-bold block mb-1">🧾 Expense (₹)</label><input type="number" id="rpt-expense" value="0" min="0" oninput="updateReportLaxmiPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm font-bold outline-none"></div>
+
+              <!-- Cash + Remark -->
+              <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="text-xs text-emerald-400 font-bold shrink-0">💵 Cash / Offline (₹)</label>
+                  <input type="number" id="rpt-cash" value="0" min="0" oninput="updateReportLaxmiPreview()" class="w-28 bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm font-bold text-right outline-none">
+                </div>
+                <input type="text" id="rpt-cash-rem" placeholder="Cash remark (e.g., Handed to Manager / Location Admin)" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-[11px] text-white outline-none">
               </div>
+
+              <!-- Online + Remark + Online Screenshot -->
+              <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="text-xs text-sky-400 font-bold shrink-0">📱 Online / UPI (₹)</label>
+                  <input type="number" id="rpt-online" value="0" min="0" oninput="updateReportLaxmiPreview()" class="w-28 bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm font-bold text-right outline-none">
+                </div>
+                <input type="text" id="rpt-online-rem" placeholder="Online remark (e.g., Paid on Location QR / UPI ref)" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-[11px] text-white outline-none">
+                <div>
+                  <label class="text-[10px] text-sky-300 font-semibold block mb-1">📸 Online / UPI Receipt Screenshot (Optional)</label>
+                  <input type="file" id="rpt-lx-proof" accept="image/*" class="text-[11px] text-slate-400 w-full file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-slate-800 file:text-sky-300">
+                </div>
+              </div>
+
+              <!-- Expense + Remark + Separate Expense Bill Uploader -->
+              <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="text-xs text-rose-400 font-bold shrink-0">🧾 Field Expense (₹)</label>
+                  <input type="number" id="rpt-expense" value="0" min="0" oninput="updateReportLaxmiPreview()" class="w-28 bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm font-bold text-right outline-none">
+                </div>
+                <input type="text" id="rpt-expense-rem" placeholder="Expense remark (e.g., Auto fare, Prasadam, Stall)" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-[11px] text-white outline-none">
+                <div>
+                  <label class="text-[10px] text-rose-300 font-semibold block mb-1">🧾 Expense Bill / Invoice Photo (Optional)</label>
+                  <input type="file" id="rpt-exp-proof" accept="image/*" class="text-[11px] text-slate-400 w-full file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-slate-800 file:text-rose-300">
+                </div>
+              </div>
+
               <div id="rpt-shortfall-warning" class="hidden bg-rose-950/60 border border-rose-500/50 p-2.5 rounded-xl text-[11px] text-rose-300 font-semibold"></div>
-              <div id="rpt-surplus-notice" class="hidden bg-emerald-950/50 border border-emerald-500/40 p-2.5 rounded-xl text-[11px] text-emerald-300"></div>
-              <div>
-                <label class="text-[11px] text-slate-400 block mb-1">Online / UPI Payment Screenshot (Optional)</label>
-                <input type="file" id="rpt-lx-proof" accept="image/*" class="text-xs text-slate-400 w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-800 file:text-amber-400">
-              </div>
+              <div id="rpt-extra-notice" class="hidden bg-emerald-950/50 border border-emerald-500/40 p-2.5 rounded-xl text-[11px] text-emerald-300"></div>
             </div>
 
+            <!-- SECTION 3: DYNAMIC MULTI-DONOR SPONSORSHIPS (AUTO-EXPANDING) -->
             <div class="space-y-3 pt-3 border-t border-slate-800">
-              <h4 class="text-xs font-extrabold uppercase text-blue-400">3. Sponsorship Laxmi (If Any)</h4>
-              <div class="grid grid-cols-2 gap-2">
-                <input type="text" id="rpt-sp-name" placeholder="Donor Name" class="bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white outline-none">
-                <input type="tel" id="rpt-sp-phone" placeholder="Donor 10-Digit Phone" maxlength="10" class="bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white outline-none">
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <input type="number" id="rpt-sp-amount" value="0" min="0" placeholder="Amount (₹)" class="bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm font-bold text-white outline-none">
-                <select id="rpt-sp-mode" class="bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white outline-none"><option>UPI / Online</option><option>Cash</option><option>Bank Transfer</option></select>
-              </div>
               <div>
-                <label class="text-[11px] text-slate-400 block mb-1">Sponsorship Screenshot (Optional)</label>
-                <input type="file" id="rpt-sp-proof" accept="image/*" class="text-xs text-slate-400 w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-800 file:text-blue-400">
+                <h4 class="text-xs font-extrabold uppercase text-blue-400">3. Sponsorships (₹100 = 1 Point)</h4>
+                <p class="text-[10px] text-slate-400">Start typing a sponsor — another form automatically appears below if you have multiple donors today.</p>
               </div>
+              <div id="rpt-spon-container" class="space-y-3"></div>
             </div>
 
             <button type="submit" id="rpt-submit-btn" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-3.5 rounded-xl text-sm shadow-lg">Submit Daily Distribution Report</button>
@@ -496,7 +492,34 @@
       </section>
 
       <!-- ========================================== -->
-      <!-- VIEW 7: CHAT & VIDEO BROADCASTS            -->
+      <!-- VIEW 7: SPONSORSHIP DIRECTORY VIEW         -->
+      <!-- ========================================== -->
+      <section id="view-sponsorships" class="app-view hidden space-y-4">
+        <div class="flex justify-between items-center">
+          <div>
+            <h3 class="text-base font-extrabold text-blue-400">🤝 Sponsorship Directory</h3>
+            <p id="spon-view-sub" class="text-[11px] text-slate-400">Role-scoped sponsors, contacts, remarks & proofs</p>
+          </div>
+          <button type="button" id="spon-back-btn" onclick="closeSponsorshipView()" class="bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 px-3 py-1.5 rounded-xl">← Back</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-center">
+          <div class="bg-slate-900 p-3 rounded-2xl border border-blue-500/30">
+            <span class="text-[10px] uppercase text-blue-300 font-bold block">Total Sponsorships</span>
+            <b id="spon-dir-total-amt" class="text-xl text-white">₹0</b>
+          </div>
+          <div class="bg-slate-900 p-3 rounded-2xl border border-slate-800">
+            <span class="text-[10px] uppercase text-slate-400 font-bold block">Total Entries</span>
+            <b id="spon-dir-total-cnt" class="text-xl text-sky-400">0</b>
+          </div>
+        </div>
+
+        <input type="text" id="spon-dir-search" oninput="renderSponsorshipDirectory()" placeholder="🔍 Search donor, phone, devotee, location or remark..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+        <div id="spon-dir-list" class="space-y-2.5 text-xs"></div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW 8: CHAT & VIDEO BROADCASTS            -->
       <!-- ========================================== -->
       <section id="view-chat" class="app-view hidden space-y-4">
         <div class="grid grid-cols-2 gap-2 bg-slate-900 p-1.5 rounded-2xl border border-slate-800">
@@ -530,7 +553,7 @@
       </section>
 
       <!-- ========================================== -->
-      <!-- VIEW 8: ADMIN / MANAGER / SUPER ADMIN HUB  -->
+      <!-- VIEW 9: ADMIN / MANAGER / SUPER ADMIN HUB  -->
       <!-- ========================================== -->
       <section id="view-admin" class="app-view hidden space-y-4">
 
@@ -565,7 +588,7 @@
             <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden">
               <div class="p-3.5 border-b border-slate-800">
                 <h4 class="text-xs font-extrabold uppercase text-amber-400">📍 Location-Wise Reconciliation</h4>
-                <p class="text-[10px] text-slate-400">Tap any Location to inspect all distributors in that location →</p>
+                <p class="text-[10px] text-slate-400">Tap any Location for its Book-Wise Table & Distributors →</p>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-[11px]">
@@ -577,21 +600,44 @@
               </div>
             </div>
 
-            <div id="central-drilldown-box" class="hidden bg-slate-900 rounded-2xl border-2 border-sky-500/40 overflow-hidden shadow-xl">
-              <div class="p-3.5 border-b border-slate-800 bg-slate-950/70 flex justify-between items-center">
+            <!-- LEVEL 2 DRILL-DOWN: Location Book-Wise Summary + Location Distributors -->
+            <div id="central-drilldown-box" class="hidden space-y-3 bg-slate-900/90 p-3.5 rounded-2xl border-2 border-sky-500/40 shadow-xl">
+              <div class="flex justify-between items-center">
                 <div>
-                  <h4 id="central-drilldown-title" class="text-xs font-extrabold uppercase text-sky-400">Location Distributors</h4>
-                  <p class="text-[10px] text-slate-400">Tap any distributor for full history & book table</p>
+                  <h4 id="central-drilldown-title" class="text-xs font-extrabold uppercase text-sky-400">Location Details</h4>
+                  <p class="text-[10px] text-slate-400">Location book-wise stock & distributors</p>
                 </div>
                 <button type="button" onclick="document.getElementById('central-drilldown-box').classList.add('hidden')" class="text-[11px] bg-slate-800 px-2.5 py-1 rounded-lg text-slate-300 font-bold">✕ Close</button>
               </div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-[11px]">
-                  <thead class="bg-slate-950 text-[9px] uppercase text-slate-400 border-b border-slate-800">
-                    <tr><th class="p-2.5">Distributor</th><th class="p-2.5 text-right">Ass.</th><th class="p-2.5 text-right">Dist.</th><th class="p-2.5 text-right">Ret.</th><th class="p-2.5 text-right">In Hand</th></tr>
-                  </thead>
-                  <tbody id="central-drilldown-body" class="divide-y divide-slate-800"></tbody>
-                </table>
+
+              <!-- Location Book-Wise Table -->
+              <div class="bg-slate-950 rounded-xl border border-emerald-500/30 overflow-hidden">
+                <div class="px-3 py-2 border-b border-slate-800 bg-slate-900/60">
+                  <h5 class="text-[10px] font-extrabold uppercase text-emerald-400">📚 Location Book-Wise Breakdown</h5>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-[11px]">
+                    <thead class="bg-slate-950 text-[9px] uppercase text-slate-400 border-b border-slate-800">
+                      <tr><th class="p-2">Book Name</th><th class="p-2 text-right">Ass.</th><th class="p-2 text-right">Dist.</th><th class="p-2 text-right">Ret.</th><th class="p-2 text-right">In Hand</th></tr>
+                    </thead>
+                    <tbody id="central-drilldown-books-body" class="divide-y divide-slate-800"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Location Distributors Table -->
+              <div class="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+                <div class="px-3 py-2 border-b border-slate-800 bg-slate-900/60">
+                  <h5 class="text-[10px] font-extrabold uppercase text-amber-400">👥 Distributors (Tap for History)</h5>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-[11px]">
+                    <thead class="bg-slate-950 text-[9px] uppercase text-slate-400 border-b border-slate-800">
+                      <tr><th class="p-2">Distributor</th><th class="p-2 text-right">Ass.</th><th class="p-2 text-right">Dist.</th><th class="p-2 text-right">Ret.</th><th class="p-2 text-right">In Hand</th></tr>
+                    </thead>
+                    <tbody id="central-drilldown-body" class="divide-y divide-slate-800"></tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </div>
@@ -599,7 +645,10 @@
           <!-- LOCATION ADMIN OVERVIEW -->
           <div id="location-admin-home-block" class="hidden space-y-4">
             <div class="bg-gradient-to-br from-emerald-900/30 to-slate-900 p-4 rounded-2xl border border-emerald-500/40 space-y-3">
-              <h3 id="la-loc-title" class="text-xs font-extrabold uppercase text-emerald-400">🏛️ Location Stock Summary</h3>
+              <div class="flex justify-between items-center">
+                <h3 id="la-loc-title" class="text-xs font-extrabold uppercase text-emerald-400">🏛️ Location Stock Summary</h3>
+                <button type="button" onclick="openSponsorshipView()" class="bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/40 text-blue-300 text-[10px] font-bold px-2.5 py-1 rounded-lg">🤝 Location Sponsors →</button>
+              </div>
               <div class="grid grid-cols-4 gap-1.5 text-center">
                 <div class="bg-slate-950 p-2 rounded-xl border border-slate-800"><span class="text-[8px] text-slate-400 block uppercase">Received</span><b id="la-rec" class="text-base text-white">0</b></div>
                 <div class="bg-slate-950 p-2 rounded-xl border border-slate-800"><span class="text-[8px] text-slate-400 block uppercase">To Devotees</span><b id="la-ass" class="text-base text-amber-400">0</b></div>
@@ -629,7 +678,7 @@
 
         <!-- SUB-TAB 2: BIFURCATED VERIFICATION QUEUES -->
         <div id="admin-panel-queues" class="hidden space-y-4 text-xs">
-          <!-- SECTION 1: USER & PLEDGE ADMINISTRATION (Hidden from Manager) -->
+          <!-- SECTION 1: USER & PLEDGE ADMINISTRATION (Super_Admin & Location_Admin ONLY) -->
           <div id="queue-sec-1-users" class="bg-slate-900 p-4 rounded-2xl border border-amber-500/40 space-y-4">
             <h3 class="text-xs font-extrabold uppercase text-amber-400">Section 1: User & Pledge Administration</h3>
             <div>
@@ -646,11 +695,11 @@
             </div>
           </div>
 
-          <!-- SECTION 2: BOOKS, PAYMENTS & REPORTS VERIFICATION -->
-          <div class="bg-slate-900 p-4 rounded-2xl border border-purple-500/40 space-y-4">
+          <!-- SECTION 2: REPORTS, PAYMENTS & BOOK RETURNS (Manager & Location_Admin ONLY; Hidden from Super_Admin) -->
+          <div id="queue-sec-2-ops" class="bg-slate-900 p-4 rounded-2xl border border-purple-500/40 space-y-4">
             <h3 class="text-xs font-extrabold uppercase text-purple-400">Section 2: Reports, Payments & Book Returns</h3>
             <div>
-              <h4 class="font-bold text-purple-300 mb-2">📊 Unified Daily Reports (Books + Laxmi + Sponsorship)</h4>
+              <h4 class="font-bold text-purple-300 mb-2">📊 Unified Daily Reports (Books + Laxmi + Sponsorships)</h4>
               <div id="q-unified-reports" class="space-y-3 text-slate-400">None</div>
             </div>
             <div class="pt-3 border-t border-slate-800">
@@ -668,7 +717,7 @@
           </div>
         </div>
 
-        <!-- SUB-TAB 3: ASSIGN BOOKS (Zero-stock hidden) -->
+        <!-- SUB-TAB 3: ASSIGN BOOKS -->
         <div id="admin-panel-issue" class="hidden bg-slate-900 p-5 rounded-2xl border border-amber-500/40 space-y-4">
           <div class="flex justify-between items-center">
             <h3 class="text-sm font-extrabold text-amber-400">⚡ Assign Books</h3>
@@ -707,7 +756,7 @@
           </form>
         </div>
 
-        <!-- SUB-TAB 4B: SUPER ADMIN EXCLUSIVE — LOCATIONS & PAYMENT QR CODES -->
+        <!-- SUB-TAB 4B: SUPER ADMIN EXCLUSIVE — LOCATIONS & PAYMENT QRs -->
         <div id="admin-panel-super" class="hidden bg-slate-900 p-4 rounded-2xl border border-purple-500/40 space-y-4">
           <div>
             <h3 class="text-xs font-extrabold uppercase text-purple-400">📍 Add New Location & Payment QR</h3>
@@ -721,7 +770,6 @@
             </div>
             <button type="submit" id="add-loc-btn" class="w-full bg-purple-500 hover:bg-purple-400 text-white font-extrabold py-2.5 rounded-xl text-xs">+ Create Location & Upload QR</button>
           </form>
-
           <div class="space-y-2">
             <h4 class="text-[11px] font-bold text-slate-300 uppercase">Existing Locations & QR Codes</h4>
             <div id="super-locations-list" class="space-y-2 text-xs"></div>
@@ -742,13 +790,14 @@
       </div>
     </nav>
 
-    <!-- BOTTOM NAV: SUPER ADMIN & MANAGER (4 TABS) -->
+    <!-- BOTTOM NAV: SUPER ADMIN & MANAGER (5 TABS — INCLUDES SPONSORSHIPS) -->
     <nav id="bottom-nav-central" class="hidden fixed bottom-0 w-full bg-slate-900/95 backdrop-blur border-t border-slate-800 py-2 px-2 z-40">
-      <div class="grid grid-cols-4 max-w-lg mx-auto gap-1">
+      <div class="grid grid-cols-5 max-w-lg mx-auto gap-1">
         <button type="button" id="bnav-central-home" onclick="nav('admin', this)" class="nav-btn flex flex-col items-center py-1 text-amber-400"><span class="text-lg">⚡</span><span class="text-[10px] font-bold">Control</span></button>
+        <button type="button" onclick="nav('sponsorships', this); renderSponsorshipDirectory();" class="nav-btn flex flex-col items-center py-1 text-slate-400"><span class="text-lg">🤝</span><span class="text-[10px] font-bold">Sponsors</span></button>
         <button type="button" onclick="nav('leaderboard', this)" class="nav-btn flex flex-col items-center py-1 text-slate-400"><span class="text-lg">🏆</span><span class="text-[10px] font-bold">Ranks</span></button>
         <button type="button" onclick="nav('pledge', this)" class="nav-btn flex flex-col items-center py-1 text-slate-400"><span class="text-lg">🙏</span><span class="text-[10px] font-bold">Pledges</span></button>
-        <button type="button" onclick="openMediaSection('messages')" class="nav-btn flex flex-col items-center py-1 text-slate-400"><span class="text-lg">💬</span><span class="text-[10px] font-bold">Broadcast</span></button>
+        <button type="button" onclick="openMediaSection('messages')" class="nav-btn flex flex-col items-center py-1 text-slate-400"><span class="text-lg">💬</span><span class="text-[10px] font-bold">Chat</span></button>
       </div>
     </nav>
   </div>
@@ -758,8 +807,8 @@
     const SESSION_KEY = "marathon_session_v10_1";
     const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000;
 
-    let activeSession = null, dashData = null, currentView = "dashboard", historyReturnView = "dashboard", currentMediaSubTab = "messages";
-    let historyTargetDevoteeId = "", currentExpectedLaxmi = 0;
+    let activeSession = null, dashData = null, currentView = "dashboard", historyReturnView = "dashboard", sponReturnView = "dashboard", currentMediaSubTab = "messages";
+    let historyTargetDevoteeId = "", currentExpectedLaxmi = 0, sponBlockCounter = 0;
     let pendingRecheckCb = null, smartPingTimer = null, lastPingDataVersion = -1, lastPingMsgId = "", isPingInFlight = false;
 
     const safeNum = v => { if (typeof v === "number") return isNaN(v) ? 0 : v; const n = parseFloat(String(v || 0).replace(/[₹,\s]/g, "")); return isNaN(n) ? 0 : n; };
@@ -770,6 +819,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       const rptDate = document.getElementById("rpt-date");
       rptDate.value = todayIso(); rptDate.max = todayIso();
+      initSponsorshipBlocks();
       initSmartVisibilitySync();
       const raw = localStorage.getItem(SESSION_KEY);
       if (raw) {
@@ -780,6 +830,58 @@
         } catch (e) { logout(); }
       }
     });
+
+    // =========================================================
+    // DYNAMIC AUTO-EXPANDING MULTI-DONOR SPONSORSHIP BLOCKS
+    // =========================================================
+
+    function initSponsorshipBlocks() {
+      const box = document.getElementById("rpt-spon-container");
+      box.innerHTML = "";
+      sponBlockCounter = 0;
+      appendSponsorshipBlock();
+    }
+
+    function appendSponsorshipBlock() {
+      sponBlockCounter++;
+      const idx = sponBlockCounter;
+      const box = document.getElementById("rpt-spon-container");
+      const div = document.createElement("div");
+      div.className = "spon-block bg-slate-950 p-3 rounded-xl border border-blue-500/30 space-y-2";
+      div.dataset.idx = idx;
+      div.innerHTML = `
+        <div class="flex justify-between items-center">
+          <span class="text-[10px] font-extrabold uppercase text-blue-300">Sponsor #${idx}</span>
+          ${idx > 1 ? `<button type="button" onclick="this.closest('.spon-block').remove()" class="text-[10px] text-rose-400 font-bold">✕ Remove</button>` : ""}
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="text" oninput="checkAutoAddSponBlock(this)" placeholder="Donor Name" class="sp-name bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none">
+          <input type="tel" maxlength="10" placeholder="10-Digit Phone" class="sp-phone bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="number" min="0" value="" oninput="checkAutoAddSponBlock(this)" placeholder="Amount (₹)" class="sp-amt bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs font-bold text-white outline-none">
+          <select class="sp-mode bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none">
+            <option>UPI / Online</option><option>Cash / Offline</option><option>Bank Transfer</option>
+          </select>
+        </div>
+        <input type="text" placeholder="Sponsor remark (e.g., Paid on QR / Handed to Admin)" class="sp-rem w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-[11px] text-white outline-none">
+        <input type="file" accept="image/*" class="sp-proof text-[11px] text-slate-400 w-full file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-slate-800 file:text-blue-300">`;
+      box.appendChild(div);
+    }
+
+    function checkAutoAddSponBlock(inputEl) {
+      const blocks = document.querySelectorAll("#rpt-spon-container .spon-block");
+      if (!blocks.length) return;
+      const lastBlock = blocks[blocks.length - 1];
+      if (inputEl.closest(".spon-block") !== lastBlock) return;
+      const hasName = lastBlock.querySelector(".sp-name").value.trim().length > 0;
+      const hasAmt = safeNum(lastBlock.querySelector(".sp-amt").value) > 0;
+      if (hasName || hasAmt) appendSponsorshipBlock();
+    }
+
+    // =========================================================
+    // AUTH & ROLE ROUTING
+    // =========================================================
 
     async function handleCredentialResponse(resp) {
       document.getElementById("login-status").classList.remove("hidden");
@@ -847,16 +949,18 @@
         document.getElementById("admin-subtab-bar").className = "grid grid-cols-4 gap-1 bg-slate-900 p-1.5 rounded-2xl border border-slate-800";
         document.getElementById("central-home-block").classList.remove("hidden");
         document.getElementById("super-issue-mode-wrap").classList.remove("hidden");
-        document.getElementById("q-loc-returns-wrap").classList.remove("hidden");
         document.getElementById("vid-target-loc-wrap").classList.remove("hidden");
         document.getElementById("my-pledge-card").classList.add("hidden");
+        document.getElementById("spon-back-btn").classList.add("hidden");
 
         if (isSuper) {
           document.getElementById("adm-tab-super").classList.remove("hidden");
           document.getElementById("q-incomplete-wrap").classList.remove("hidden");
+          document.getElementById("queue-sec-2-ops").classList.add("hidden"); // Super Admin: Section 1 ONLY
         } else if (isMgr) {
           document.getElementById("adm-tab-bbt").classList.remove("hidden");
-          document.getElementById("queue-sec-1-users").classList.add("hidden");
+          document.getElementById("q-loc-returns-wrap").classList.remove("hidden");
+          document.getElementById("queue-sec-1-users").classList.add("hidden"); // Manager: Section 2 ONLY
         }
         nav("admin", document.getElementById("bnav-central-home"));
       } else {
@@ -906,7 +1010,7 @@
     }
 
     // =========================================================
-    // LOCATION PAYMENT QR MODAL & 1-TAP DOWNLOAD
+    // LOCATION PAYMENT QR MODAL
     // =========================================================
 
     function extractDriveId(url) {
@@ -917,33 +1021,82 @@
     function openQrModal() {
       const loc = activeSession.user.baseLocation || "Location";
       document.getElementById("qr-modal-title").innerText = `📲 ${loc} Payment QR`;
-      const body = document.getElementById("qr-modal-body");
-      const dlLink = document.getElementById("qr-download-link");
-      const openA = document.getElementById("qr-open-link");
-      const directUrl = dashData?.myLocationQrDirectUrl || "";
-      const downloadUrl = dashData?.myLocationQrDownloadUrl || directUrl;
-      const viewUrl = dashData?.myLocationQrUrl || directUrl;
-      const fileId = extractDriveId(viewUrl || directUrl);
-      const fallbackUrl = fileId ? `https://lh3.googleusercontent.com/d/${fileId}` : directUrl;
+      const body = document.getElementById("qr-modal-body"), dlLink = document.getElementById("qr-download-link"), openA = document.getElementById("qr-open-link");
+      const directUrl = dashData?.myLocationQrDirectUrl || "", downloadUrl = dashData?.myLocationQrDownloadUrl || directUrl, viewUrl = dashData?.myLocationQrUrl || directUrl;
+      const fileId = extractDriveId(viewUrl || directUrl), fallbackUrl = fileId ? `https://lh3.googleusercontent.com/d/${fileId}` : directUrl;
 
       if (directUrl) {
         body.innerHTML = `<img src="${directUrl}" onerror="if(this.src!=='${fallbackUrl}'){this.src='${fallbackUrl}';}" alt="Location QR" class="max-h-64 w-auto object-contain rounded-xl">`;
-        dlLink.href = downloadUrl;
-        dlLink.classList.remove("hidden");
-        openA.href = viewUrl;
-        openA.classList.remove("hidden");
+        dlLink.href = downloadUrl; dlLink.classList.remove("hidden");
+        openA.href = viewUrl; openA.classList.remove("hidden");
       } else {
-        body.innerHTML = `<div class="p-6 text-center"><p class="text-2xl mb-2">📭</p><p class="text-xs text-slate-700 font-bold">No QR Code uploaded yet for ${loc}.</p><p class="text-[11px] text-slate-500 mt-1">Please ask Super Admin to upload the location QR.</p></div>`;
-        dlLink.classList.add("hidden");
-        openA.classList.add("hidden");
+        body.innerHTML = `<div class="p-6 text-center"><p class="text-2xl mb-2">📭</p><p class="text-xs text-slate-700 font-bold">No QR Code uploaded yet for ${loc}.</p><p class="text-[11px] text-slate-500 mt-1">Ask Super Admin to upload the location QR.</p></div>`;
+        dlLink.classList.add("hidden"); openA.classList.add("hidden");
       }
       document.getElementById("qr-modal").classList.remove("hidden");
     }
-
     function closeQrModal() { document.getElementById("qr-modal").classList.add("hidden"); }
 
     // =========================================================
-    // SMART SYNC (CacheService + Page Visibility)
+    // SPONSORSHIP DIRECTORY VIEW (ROLE-SCOPED)
+    // =========================================================
+
+    function openSponsorshipView() {
+      if (currentView !== "sponsorships") sponReturnView = currentView;
+      nav("sponsorships");
+      renderSponsorshipDirectory();
+    }
+
+    function closeSponsorshipView() {
+      if (sponReturnView === "admin") nav("admin");
+      else nav("dashboard", document.getElementById("bnav-home"));
+    }
+
+    function renderSponsorshipDirectory() {
+      const role = activeSession.user.role;
+      const sub = document.getElementById("spon-view-sub");
+      sub.innerText = (role === "Super_Admin" || role === "Manager") ? "All sponsorships across all locations"
+        : (role === "Location_Admin" ? `All sponsorships in ${activeSession.user.baseLocation}` : "Sponsors connected by you");
+
+      const q = (document.getElementById("spon-dir-search").value || "").toLowerCase();
+      const list = (dashData?.sponsorshipDirectory || []).filter(s =>
+        s.donorName.toLowerCase().includes(q) || s.donorPhone.includes(q) || s.devoteeName.toLowerCase().includes(q) ||
+        s.location.toLowerCase().includes(q) || (s.donorRemark || "").toLowerCase().includes(q)
+      );
+
+      document.getElementById("spon-dir-total-amt").innerText = `₹${list.reduce((sum, s) => sum + safeNum(s.amount), 0).toLocaleString()}`;
+      document.getElementById("spon-dir-total-cnt").innerText = list.length;
+
+      document.getElementById("spon-dir-list").innerHTML = list.length ? list.map(s => {
+        const badge = s.status === "Verified"
+          ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold">✓ Verified</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-bold">⏳ Pending</span>`;
+        return `
+          <div class="bg-slate-900 p-3.5 rounded-2xl border border-slate-800 space-y-2">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <p class="font-extrabold text-white text-sm">${s.donorName} ${s.donorPhone ? `<a href="tel:${s.donorPhone}" class="text-[11px] text-sky-400 font-semibold ml-1">📞 ${s.donorPhone}</a>` : ""}</p>
+                <p class="text-[10px] text-slate-400">📅 ${s.date} • ${s.paymentMode} • ${badge}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-base font-black text-blue-400">₹${safeNum(s.amount).toLocaleString()}</p>
+                <p class="text-[9px] text-purple-300 font-bold">+${safeNum(s.points).toFixed(2)} pts</p>
+              </div>
+            </div>
+            ${s.donorRemark ? `<p class="text-[11px] text-amber-200 bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800">💬 ${s.donorRemark}</p>` : ""}
+            <div class="flex justify-between items-center pt-1.5 border-t border-slate-800/80 text-[10px]">
+              <div class="flex items-center space-x-1.5">
+                ${avatarImg(s.devoteePicture, s.devoteeName, "w-5 h-5")}
+                <span class="text-slate-300 font-semibold">By: <b class="text-white">${s.devoteeName}</b> (${s.location})</span>
+              </div>
+              ${s.proofUrl ? `<a href="${s.proofUrl}" target="_blank" class="text-sky-400 underline font-bold">📸 Proof ↗</a>` : `<span class="text-slate-600">No proof</span>`}
+            </div>
+          </div>`;
+      }).join("") : `<p class="text-center text-slate-500 py-8">No sponsorship records found.</p>`;
+    }
+
+    // =========================================================
+    // SMART SYNC (CacheService + Visibility)
     // =========================================================
 
     function initSmartVisibilitySync() {
@@ -996,14 +1149,13 @@
 
       dashData = res.data;
       const role = activeSession.user.role;
-      const canDistribute = (role === "Distributor" || role === "Location_Admin");
-
-      if (canDistribute) renderDistributorHome();
+      if (role === "Distributor" || role === "Location_Admin") renderDistributorHome();
       if (role !== "Distributor") renderAdminAndCentralHome();
 
       renderAllMatrices();
       renderLeaderboard();
       renderPledges();
+      renderSponsorshipDirectory();
       renderChatDropdownsAndMedia();
       renderAdminQueues();
       runSmartSyncPing();
@@ -1022,8 +1174,9 @@
       }
 
       document.getElementById("stat-total-points").innerText = safeNum(sc.points.totalScore).toFixed(2);
-      document.getElementById("stat-book-points").innerText = safeNum(sc.points.bookPoints).toFixed(2);
-      document.getElementById("stat-spon-points").innerText = safeNum(sc.points.sponsorshipPoints).toFixed(2);
+      document.getElementById("stat-book-points").innerText = safeNum(sc.points.bookPoints).toFixed(1);
+      document.getElementById("stat-spon-points").innerText = safeNum(sc.points.sponsorshipPoints).toFixed(1);
+      document.getElementById("stat-extra-points").innerText = safeNum(sc.points.extraLaxmiPoints).toFixed(1);
       document.getElementById("stat-spon-verified").innerText = `₹${safeNum(sc.sponsorship.verifiedAmount).toLocaleString()}`;
       document.getElementById("stat-spon-pending").innerText = `₹${safeNum(sc.sponsorship.pendingAmount).toLocaleString()}`;
       document.getElementById("stat-spon-count").innerText = safeNum(sc.sponsorship.count);
@@ -1041,11 +1194,15 @@
       sb.innerText = due > 0 ? `Due: ₹${due.toLocaleString()}` : "Due: ₹0 (Settled)";
       sb.className = due > 0 ? "font-extrabold text-amber-400" : "font-extrabold text-emerald-400";
 
+      const extraAmt = safeNum(sc.extraLaxmi);
+      document.getElementById("stat-extra-laxmi-banner").classList.toggle("hidden", extraAmt <= 0);
+      document.getElementById("stat-extra-laxmi-amt").innerText = `₹${extraAmt.toLocaleString()}`;
+      document.getElementById("stat-extra-laxmi-pts").innerText = `+${safeNum(sc.extraLaxmiPoints).toFixed(2)} pts`;
+
       document.getElementById("stat-books-issued").innerText = safeNum(sc.totalBooksIssued);
       document.getElementById("stat-books-dist").innerText = safeNum(sc.totalBooksDistributed);
       document.getElementById("stat-books-hand").innerText = safeNum(sc.booksInHand);
 
-      // Hide zero-stock books
       const inHandBooks = (dashData.bookBreakdown || []).filter(b => b.inHand > 0);
       document.getElementById("book-breakdown-list").innerHTML = inHandBooks.length
         ? inHandBooks.map(b => `
@@ -1127,32 +1284,43 @@
       }
     }
 
+    // LEVEL 2 DRILL-DOWN: Location Book-Wise Table + Location Distributors
     function drillDownLocation(locationName) {
       const box = document.getElementById("central-drilldown-box");
-      const tbody = document.getElementById("central-drilldown-body");
-      document.getElementById("central-drilldown-title").innerText = `👥 Distributors in ${locationName}`;
+      document.getElementById("central-drilldown-title").innerText = `📍 ${locationName} — Breakdown`;
+
+      const locObj = (dashData?.centralOverview?.locationSummaryTable || []).find(l => l.locationName.toLowerCase() === locationName.toLowerCase());
+      const locBooks = locObj?.bookBreakdown || [];
+      document.getElementById("central-drilldown-books-body").innerHTML = locBooks.length ? locBooks.map(b => `
+        <tr class="hover:bg-slate-900/60">
+          <td class="p-2 font-bold text-white">${b.title}</td>
+          <td class="p-2 text-right font-bold text-sky-300">${b.assigned}</td>
+          <td class="p-2 text-right font-bold text-emerald-400">${b.distributed}</td>
+          <td class="p-2 text-right text-slate-300">${b.returned}</td>
+          <td class="p-2 text-right font-black text-amber-400">${b.stillInHand}</td>
+        </tr>`).join("") : `<tr><td colspan="5" class="p-3 text-center text-slate-500">No books assigned to ${locationName} yet.</td></tr>`;
+
       const list = (dashData?.centralOverview?.allDevoteesTable || []).filter(d => d.location.toLowerCase() === locationName.toLowerCase());
-      tbody.innerHTML = list.length ? list.map(d => `
+      document.getElementById("central-drilldown-body").innerHTML = list.length ? list.map(d => `
         <tr onclick="openHistoryPage('${d.devoteeId}')" class="hover:bg-slate-800/70 cursor-pointer">
-          <td class="p-2.5"><div class="flex items-center space-x-2">${avatarImg(d.picture, d.name, "w-7 h-7")}<div><p class="font-bold text-white">${d.name}</p><p class="text-[9px] text-purple-400 font-bold">${safeNum(d.totalScore).toFixed(1)} pts • Tap for History →</p></div></div></td>
-          <td class="p-2.5 text-right font-bold text-sky-300">${d.booksIssued}</td>
-          <td class="p-2.5 text-right font-bold text-emerald-400">${d.booksDistributed}</td>
-          <td class="p-2.5 text-right font-bold text-slate-300">${d.booksReturned}</td>
-          <td class="p-2.5 text-right font-black text-amber-400">${d.booksStillInHand}</td>
+          <td class="p-2"><div class="flex items-center space-x-2">${avatarImg(d.picture, d.name, "w-7 h-7")}<div><p class="font-bold text-white">${d.name}</p><p class="text-[9px] text-purple-400 font-bold">${safeNum(d.totalScore).toFixed(1)} pts • Tap for History →</p></div></div></td>
+          <td class="p-2 text-right font-bold text-sky-300">${d.booksIssued}</td>
+          <td class="p-2 text-right font-bold text-emerald-400">${d.booksDistributed}</td>
+          <td class="p-2 text-right font-bold text-slate-300">${d.booksReturned}</td>
+          <td class="p-2 text-right font-black text-amber-400">${d.booksStillInHand}</td>
         </tr>`).join("") : `<tr><td colspan="5" class="p-4 text-center text-slate-500">No distributors in ${locationName}.</td></tr>`;
       box.classList.remove("hidden");
       box.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     // =========================================================
-    // HISTORY PAGE + PER-BOOK SUMMARY TABLE + SCREENSHOT LINKS
+    // HISTORY PAGE + PER-BOOK SUMMARY TABLE + REMARKS & PROOFS
     // =========================================================
 
     function openHistoryPage(targetDevoteeId) {
       if (currentView !== "history") historyReturnView = currentView;
       historyTargetDevoteeId = targetDevoteeId || "";
-      document.getElementById("hist-from").value = "";
-      document.getElementById("hist-to").value = "";
+      document.getElementById("hist-from").value = ""; document.getElementById("hist-to").value = "";
       nav("history");
       loadHistoryData();
     }
@@ -1176,20 +1344,15 @@
     }
 
     async function loadHistoryData() {
-      const tbody = document.getElementById("history-table-body");
-      const bBody = document.getElementById("hist-book-summary-body");
+      const tbody = document.getElementById("history-table-body"), bBody = document.getElementById("hist-book-summary-body");
       tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">Loading history...</td></tr>`;
-      const res = await apiCall("GET_MY_HISTORY", {
-        targetDevoteeId: historyTargetDevoteeId,
-        dateFrom: document.getElementById("hist-from").value,
-        dateTo: document.getElementById("hist-to").value
-      });
+      const res = await apiCall("GET_MY_HISTORY", { targetDevoteeId: historyTargetDevoteeId, dateFrom: document.getElementById("hist-from").value, dateTo: document.getElementById("hist-to").value });
       if (!res?.success) { tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-rose-400">${res?.error || "Failed to load."}</td></tr>`; return; }
 
       const dev = res.data.devotee;
       document.getElementById("hist-avatar").src = avatarSrc(dev.picture, dev.fullName);
       document.getElementById("hist-name").innerText = dev.fullName;
-      document.getElementById("hist-sub").innerText = `${dev.location} • Book Summary & Daily History`;
+      document.getElementById("hist-sub").innerText = `${dev.location}${dev.extraLaxmi > 0 ? ` • Extra Laxmi ₹${dev.extraLaxmi}` : ""}`;
       document.getElementById("hist-tot-pts").innerText = safeNum(dev.totalVerifiedPoints).toFixed(1);
       document.getElementById("hist-tot-books").innerText = safeNum(dev.totalVerifiedBooks);
       document.getElementById("hist-tot-laxmi").innerText = `₹${safeNum(dev.totalVerifiedLaxmi).toLocaleString()}`;
@@ -1209,26 +1372,26 @@
       if (!rows.length) { tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-500">No reports found in this date range.</td></tr>`; return; }
 
       tbody.innerHTML = rows.map(r => {
-        const isPending = r.status === "Pending";
-        const badge = isPending
+        const badge = r.status === "Pending"
           ? `<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-bold">⏳ Pending</span>`
           : `<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold">✓ Verified</span>`;
-        const lxProofs = (r.laxmiProofUrls || []).map((u, idx) => `<a href="${u}" target="_blank" class="inline-block mt-0.5 mr-1 text-[9px] text-sky-400 underline font-bold">📸 Proof${r.laxmiProofUrls.length > 1 ? idx + 1 : ""} ↗</a>`).join("");
-        const spProofs = (r.sponProofUrls || []).map((u, idx) => `<a href="${u}" target="_blank" class="inline-block mt-0.5 mr-1 text-[9px] text-sky-400 underline font-bold">📸 Spon${r.sponProofUrls.length > 1 ? idx + 1 : ""} ↗</a>`).join("");
+        const lxProofs = (r.laxmiProofUrls || []).map((u, i) => `<a href="${u}" target="_blank" class="inline-block mt-0.5 mr-1 text-[9px] text-sky-400 underline font-bold">📸 UPI${r.laxmiProofUrls.length > 1 ? i + 1 : ""} ↗</a>`).join("");
+        const expProofs = (r.expenseProofUrls || []).map((u, i) => `<a href="${u}" target="_blank" class="inline-block mt-0.5 mr-1 text-[9px] text-rose-400 underline font-bold">🧾 Bill${r.expenseProofUrls.length > 1 ? i + 1 : ""} ↗</a>`).join("");
+        const spProofs = (r.sponProofUrls || []).map((u, i) => `<a href="${u}" target="_blank" class="inline-block mt-0.5 mr-1 text-[9px] text-sky-400 underline font-bold">📸 Spon${r.sponProofUrls.length > 1 ? i + 1 : ""} ↗</a>`).join("");
 
         return `
           <tr class="hover:bg-slate-950/60 align-top">
             <td class="p-2.5 font-mono font-bold text-white whitespace-nowrap">${r.date}<div>${badge}</div></td>
             <td class="p-2.5 text-slate-200"><b class="text-emerald-400">${r.totalBooksQty}</b><div class="text-[10px] text-slate-400 mt-0.5">${r.booksSummaryText}</div></td>
-            <td class="p-2.5 whitespace-nowrap"><b class="text-white">₹${safeNum(r.laxmiDepot).toLocaleString()}</b><div class="text-[9px] text-slate-400">C:${r.laxmiCash} U:${r.laxmiOnline} E:${r.laxmiExpense}</div>${r.hasShortfall ? `<div class="text-[9px] text-rose-400 font-bold">⚠️ < ₹${r.expectedBookWorth}</div>` : ""}${lxProofs}</td>
-            <td class="p-2.5 text-blue-300"><b class="text-blue-400">₹${safeNum(r.sponAmount).toLocaleString()}</b><div class="text-[9px] text-slate-400">${r.sponSummaryText}</div>${spProofs}</td>
+            <td class="p-2.5"><b class="text-white">₹${safeNum(r.laxmiDepot).toLocaleString()}</b><div class="text-[9px] text-slate-400">C:${r.laxmiCash} U:${r.laxmiOnline} E:${r.laxmiExpense}</div>${r.laxmiRemarksText ? `<div class="text-[9px] text-amber-200 mt-0.5">${r.laxmiRemarksText}</div>` : ""}${r.hasShortfall ? `<div class="text-[9px] text-rose-400 font-bold">⚠️ < ₹${r.expectedBookWorth}</div>` : ""}<div>${lxProofs}${expProofs}</div></td>
+            <td class="p-2.5 text-blue-300"><b class="text-blue-400">₹${safeNum(r.sponAmount).toLocaleString()}</b><div class="text-[9px] text-slate-400">${r.sponSummaryText}</div><div>${spProofs}</div></td>
             <td class="p-2.5 text-right whitespace-nowrap"><b class="text-purple-400">${safeNum(r.totalDayPoints).toFixed(1)} pts</b><div class="text-[10px] text-emerald-400">₹${safeNum(r.totalDayLaxmi).toLocaleString()}</div></td>
           </tr>`;
       }).join("");
     }
 
     // =========================================================
-    // MATRICES & DAILY REPORT (ZERO-STOCK HIDDEN)
+    // MATRICES & DAILY REPORT SUBMISSION
     // =========================================================
 
     function renderAllMatrices() {
@@ -1256,24 +1419,18 @@
           ? availBooks.map(c => buildRow(c, "ret", ledgerMap[c.id].maxReturnable, `<span class="text-emerald-400">• In Hand: ${ledgerMap[c.id].maxReturnable}</span>`)).join("")
           : `<p class="text-xs text-slate-500 text-center py-3">No personal books available to return.</p>`;
       }
-
       if (role === "Location_Admin") {
         const poolBooks = (dashData.catalog || []).filter(c => (poolMap[c.id]?.availablePool || 0) > 0);
         document.getElementById("aret-books-matrix").innerHTML = poolBooks.length
           ? poolBooks.map(c => buildRow(c, "aret", poolMap[c.id].availablePool, `<span class="text-sky-400">• Pool: ${poolMap[c.id].availablePool}</span>`)).join("")
           : `<p class="text-xs text-slate-500 text-center py-3">No books available in location pool to return.</p>`;
       }
-
       if (role !== "Distributor") {
         const assignableBooks = (dashData.catalog || []).filter(c => (isCentral ? c.availableCentralStock : (poolMap[c.id]?.availablePool || 0)) > 0);
         document.getElementById("adm-books-matrix").innerHTML = assignableBooks.length
-          ? assignableBooks.map(c => {
-              const cap = isCentral ? c.availableCentralStock : poolMap[c.id].availablePool;
-              return buildRow(c, "adm", cap, `<span class="text-amber-300">• Pool: ${cap}</span>`);
-            }).join("")
+          ? assignableBooks.map(c => { const cap = isCentral ? c.availableCentralStock : poolMap[c.id].availablePool; return buildRow(c, "adm", cap, `<span class="text-amber-300">• Pool: ${cap}</span>`); }).join("")
           : `<p class="text-xs text-slate-500 text-center py-3">No stock currently available to assign.</p>`;
       }
-
       if (role === "Manager") {
         document.getElementById("bbt-books-matrix").innerHTML = (dashData.catalog || []).map(c => buildRow(c, "bbt", 99999, `<span class="text-sky-300">• Avail: ${c.availableCentralStock}</span>`)).join("");
       }
@@ -1316,32 +1473,53 @@
         warn.innerText = `⚠️ Warning: Submitted Lakshmi (₹${submitted.toLocaleString()}) is ₹${diff.toLocaleString()} less than the expected ₹${currentExpectedLaxmi.toLocaleString()} for these books.`;
       } else warn.classList.add("hidden");
 
-      const notice = document.getElementById("rpt-surplus-notice");
+      const extraBox = document.getElementById("rpt-extra-notice");
       if (submitted > remDue && submitted > 0) {
-        const surplus = submitted - remDue;
-        notice.classList.remove("hidden");
-        notice.innerHTML = `✨ <b>Auto-Split:</b> ₹${remDue.toLocaleString()} clears Book Due, and extra <b>₹${surplus.toLocaleString()}</b> auto-logs as Sponsorship (+${(surplus / 250).toFixed(2)} pts).`;
-      } else notice.classList.add("hidden");
+        const extra = submitted - remDue;
+        extraBox.classList.remove("hidden");
+        extraBox.innerHTML = `✨ <b>Extra Laxmi:</b> ₹${remDue.toLocaleString()} clears Book Due to ₹0, and extra <b>₹${extra.toLocaleString()}</b> stays in Laxmi and awards <b>+${(extra / 100).toFixed(2)} Marathon pts</b> (₹100 = 1 pt).`;
+      } else extraBox.classList.add("hidden");
     }
 
     function resetReportForm() {
       document.getElementById("form-daily-report").reset();
       document.getElementById("rpt-date").value = todayIso();
       resetMatrix("rpt");
+      initSponsorshipBlocks();
     }
 
     async function handleDailyReportSubmit(e) {
       e.preventDefault();
       const booksArray = []; document.querySelectorAll(".rpt-book-qty").forEach(i => { const q = parseInt(i.value, 10) || 0; if (q > 0) booksArray.push({ bookId: i.dataset.bookid, quantity: q }); });
-      const lxProof = document.getElementById("rpt-lx-proof").files[0], spProof = document.getElementById("rpt-sp-proof").files[0];
+      const lxProof = document.getElementById("rpt-lx-proof").files[0], expProof = document.getElementById("rpt-exp-proof").files[0];
+
+      // Gather all filled sponsorship blocks dynamically
+      const sponsorshipsArray = [];
+      const blocks = document.querySelectorAll("#rpt-spon-container .spon-block");
+      for (const blk of blocks) {
+        const amt = safeNum(blk.querySelector(".sp-amt").value);
+        if (amt <= 0) continue;
+        const pf = blk.querySelector(".sp-proof").files[0];
+        sponsorshipsArray.push({
+          donorName: blk.querySelector(".sp-name").value.trim() || "Well-Wisher",
+          donorPhone: blk.querySelector(".sp-phone").value.trim(),
+          amount: amt,
+          paymentMode: blk.querySelector(".sp-mode").value,
+          donorRemark: blk.querySelector(".sp-rem").value.trim(),
+          proofBase64: pf ? await fileToBase64(pf) : null
+        });
+      }
+
       const btn = document.getElementById("rpt-submit-btn"); btn.disabled = true; showToast("Submitting Daily Report...");
       const res = await apiCall("SUBMIT_DAILY_REPORT", {
         distributionDate: document.getElementById("rpt-date").value, booksArray,
         laxmiCash: document.getElementById("rpt-cash").value, laxmiOnline: document.getElementById("rpt-online").value, laxmiExpense: document.getElementById("rpt-expense").value,
+        laxmiCashRemark: document.getElementById("rpt-cash-rem").value.trim(),
+        laxmiOnlineRemark: document.getElementById("rpt-online-rem").value.trim(),
+        laxmiExpenseRemark: document.getElementById("rpt-expense-rem").value.trim(),
         laxmiProofBase64: lxProof ? await fileToBase64(lxProof) : null,
-        sponDonorName: document.getElementById("rpt-sp-name").value.trim(), sponDonorPhone: document.getElementById("rpt-sp-phone").value.trim(),
-        sponAmount: document.getElementById("rpt-sp-amount").value, sponPaymentMode: document.getElementById("rpt-sp-mode").value,
-        sponProofBase64: spProof ? await fileToBase64(spProof) : null
+        laxmiExpenseProofBase64: expProof ? await fileToBase64(expProof) : null,
+        sponsorshipsArray
       });
       btn.disabled = false;
       if (res?.success) { showToast("Daily Report submitted for verification!"); resetReportForm(); loadDashboard(); nav("dashboard", document.getElementById("bnav-home")); }
@@ -1424,7 +1602,7 @@
     function renderAdminQueues() {
       const role = activeSession.user.role;
       if (role === "Distributor") return;
-      const isSuper = role === "Super_Admin", isMgr = role === "Manager", isCentral = isSuper || isMgr;
+      const isSuper = role === "Super_Admin", isMgr = role === "Manager";
       const q = dashData.adminQueues || {};
       populateAssignDropdown();
 
@@ -1445,6 +1623,7 @@
           </div>`).join("");
       }
 
+      // SECTION 1: Users & Pledges (Super_Admin & Location_Admin ONLY)
       if (!isMgr) {
         const locOpts = (uLoc) => (dashData.locations || []).filter(l => l.isActive !== false)
           .map(l => `<option value="${l.name}" ${l.name.toLowerCase() === String(uLoc || "").toLowerCase() ? "selected" : ""}>${l.name}</option>`).join("");
@@ -1469,53 +1648,64 @@
         if (isSuper) {
           document.getElementById("q-incomplete").innerHTML = (q.incompleteSignups || []).length ? q.incompleteSignups.map(u => `
             <div class="bg-slate-950/60 px-2.5 py-1.5 rounded-lg border border-slate-800 flex items-center space-x-2 text-[10px]">
-              ${avatarImg(u.picture, u.fullName, "w-5 h-5")}
-              <span class="text-slate-300 font-semibold">${u.fullName}</span>
-              <span class="text-slate-500">(${u.email})</span>
+              ${avatarImg(u.picture, u.fullName, "w-5 h-5")}<span class="text-slate-300 font-semibold">${u.fullName}</span><span class="text-slate-500">(${u.email})</span>
             </div>`).join("") : "None.";
         }
       }
 
-      document.getElementById("q-unified-reports").innerHTML = (q.unifiedPendingReports || []).length ? q.unifiedPendingReports.map(r => {
-        const lxHtml = r.laxmi
-          ? `<div class="text-[10px] text-amber-300">💰 <b>Book Laxmi:</b> Depot ₹${r.laxmi.grossDepot} (Cash ₹${r.laxmi.cash}, UPI ₹${r.laxmi.online}, Exp ₹${r.laxmi.expense}) ${r.laxmi.proofUrl ? `<a href="${r.laxmi.proofUrl}" target="_blank" class="text-sky-400 underline ml-1">📸 Screenshot ↗</a>` : ""}</div>`
-          : `<div class="text-[10px] text-slate-500">💰 Book Laxmi: ₹0</div>`;
-        const spHtml = (r.sponsorships || []).length
-          ? r.sponsorships.map(s => `<div class="text-[10px] text-blue-300">🤝 <b>Sponsorship:</b> ₹${s.amount} by ${s.donorName} (${s.paymentMode}) ${s.proofUrl ? `<a href="${s.proofUrl}" target="_blank" class="text-sky-400 underline ml-1">📸 Screenshot ↗</a>` : ""}</div>`).join("")
-          : "";
-        const warnHtml = r.shortfallWarning
-          ? `<div class="bg-rose-950/70 border border-rose-500/50 text-rose-300 px-2.5 py-1.5 rounded-lg text-[10px] font-bold">⚠️ ${r.shortfallWarning}</div>` : "";
-        return `
-          <div class="bg-slate-950 p-3.5 rounded-xl border ${r.laxmiShortfall > 0 ? 'border-rose-500/60' : 'border-purple-500/40'} space-y-2">
-            <div class="flex items-center space-x-2">${avatarImg(r.devoteePicture, r.devoteeName, "w-8 h-8")}<div><p class="font-bold text-white">${r.devoteeName} <span class="text-sky-300">(${r.location})</span></p><p class="text-[10px] text-amber-300 font-mono">📅 ${r.date} • ${r.reportId}</p></div></div>
-            <div class="text-[11px] text-emerald-400">📚 <b>Books (${r.totalBooksQty}):</b> ${r.booksSummary} <span class="text-slate-400">(Exp. ₹${r.expectedBookWorth})</span></div>
-            ${lxHtml}${spHtml}${warnHtml}
-            <div class="flex space-x-2 pt-1">
-              <button type="button" onclick="reviewUnifiedReport('${r.reportId}','VERIFY')" class="flex-1 bg-emerald-500 text-slate-950 font-extrabold py-2 rounded-lg text-[11px]">✓ Verify Full Report</button>
-              <button type="button" onclick="reviewUnifiedReport('${r.reportId}','DECLINE')" class="px-4 bg-rose-500/20 text-rose-300 font-bold py-2 rounded-lg text-[11px]">✕ Decline</button>
-            </div>
-          </div>`;
-      }).join("") : "No pending daily reports.";
+      // SECTION 2: Reports, Returns & Disputes (Manager & Location_Admin ONLY; Super_Admin Excluded)
+      if (!isSuper) {
+        document.getElementById("q-unified-reports").innerHTML = (q.unifiedPendingReports || []).length ? q.unifiedPendingReports.map(r => {
+          const lx = r.laxmi;
+          let lxHtml = `<div class="text-[10px] text-slate-500">💰 Book Laxmi: ₹0</div>`;
+          if (lx) {
+            const rems = [lx.cashRemark ? `Cash: ${lx.cashRemark}` : "", lx.onlineRemark ? `Online: ${lx.onlineRemark}` : "", lx.expenseRemark ? `Exp: ${lx.expenseRemark}` : ""].filter(Boolean).join(" | ");
+            lxHtml = `<div class="text-[10px] text-amber-300 space-y-0.5">
+              <div>💰 <b>Book Laxmi:</b> Depot ₹${lx.grossDepot} (Cash ₹${lx.cash}, UPI ₹${lx.online}, Exp ₹${lx.expense})</div>
+              ${rems ? `<div class="text-amber-100/80">💬 ${rems}</div>` : ""}
+              <div class="flex space-x-2">
+                ${lx.proofUrl ? `<a href="${lx.proofUrl}" target="_blank" class="text-sky-400 underline font-bold">📸 Online Receipt ↗</a>` : ""}
+                ${lx.expenseProofUrl ? `<a href="${lx.expenseProofUrl}" target="_blank" class="text-rose-400 underline font-bold">🧾 Expense Bill ↗</a>` : ""}
+              </div>
+            </div>`;
+          }
+          const spHtml = (r.sponsorships || []).length
+            ? r.sponsorships.map(s => `<div class="text-[10px] text-blue-300">🤝 <b>Spon:</b> ₹${s.amount} by ${s.donorName} (${s.paymentMode})${s.donorRemark ? ` — "${s.donorRemark}"` : ""} ${s.proofUrl ? `<a href="${s.proofUrl}" target="_blank" class="text-sky-400 underline ml-1">📸 Proof ↗</a>` : ""}</div>`).join("")
+            : "";
+          const warnHtml = r.shortfallWarning
+            ? `<div class="bg-rose-950/70 border border-rose-500/50 text-rose-300 px-2.5 py-1.5 rounded-lg text-[10px] font-bold">⚠️ ${r.shortfallWarning}</div>` : "";
+          return `
+            <div class="bg-slate-950 p-3.5 rounded-xl border ${r.laxmiShortfall > 0 ? 'border-rose-500/60' : 'border-purple-500/40'} space-y-2">
+              <div class="flex items-center space-x-2">${avatarImg(r.devoteePicture, r.devoteeName, "w-8 h-8")}<div><p class="font-bold text-white">${r.devoteeName} <span class="text-sky-300">(${r.location})</span></p><p class="text-[10px] text-amber-300 font-mono">📅 ${r.date} • ${r.reportId}</p></div></div>
+              <div class="text-[11px] text-emerald-400">📚 <b>Books (${r.totalBooksQty}):</b> ${r.booksSummary} <span class="text-slate-400">(Exp. ₹${r.expectedBookWorth})</span></div>
+              ${lxHtml}${spHtml}${warnHtml}
+              <div class="flex space-x-2 pt-1">
+                <button type="button" onclick="reviewUnifiedReport('${r.reportId}','VERIFY')" class="flex-1 bg-emerald-500 text-slate-950 font-extrabold py-2 rounded-lg text-[11px]">✓ Verify Full Report</button>
+                <button type="button" onclick="reviewUnifiedReport('${r.reportId}','DECLINE')" class="px-4 bg-rose-500/20 text-rose-300 font-bold py-2 rounded-lg text-[11px]">✕ Decline</button>
+              </div>
+            </div>`;
+        }).join("") : "No pending daily reports.";
 
-      document.getElementById("q-returns").innerHTML = (q.pendingReturns || []).length ? q.pendingReturns.map(r => `
-        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
-          <div class="flex items-center space-x-2">${avatarImg(r.picture, r.devoteeName, "w-7 h-7")}<div><p class="font-bold text-white">${r.devoteeName}</p><p class="text-[10px] text-emerald-400">Returning ${r.quantity} × ${r.bookTitle}</p></div></div>
-          <div class="flex space-x-1.5"><button type="button" onclick="reviewReturn('${r.transactionId}','CONFIRM')" class="bg-emerald-500 text-slate-950 font-extrabold px-2.5 py-1.5 rounded-lg">✓</button><button type="button" onclick="reviewReturn('${r.transactionId}','DECLINE')" class="bg-rose-500/20 text-rose-300 font-bold px-2.5 py-1.5 rounded-lg">✕</button></div>
-        </div>`).join("") : "No pending devotee returns.";
+        document.getElementById("q-returns").innerHTML = (q.pendingReturns || []).length ? q.pendingReturns.map(r => `
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center gap-2">
+            <div class="flex items-center space-x-2">${avatarImg(r.picture, r.devoteeName, "w-7 h-7")}<div><p class="font-bold text-white">${r.devoteeName}</p><p class="text-[10px] text-emerald-400">Returning ${r.quantity} × ${r.bookTitle}</p></div></div>
+            <div class="flex space-x-1.5"><button type="button" onclick="reviewReturn('${r.transactionId}','CONFIRM')" class="bg-emerald-500 text-slate-950 font-extrabold px-2.5 py-1.5 rounded-lg">✓</button><button type="button" onclick="reviewReturn('${r.transactionId}','DECLINE')" class="bg-rose-500/20 text-rose-300 font-bold px-2.5 py-1.5 rounded-lg">✕</button></div>
+          </div>`).join("") : "No pending devotee returns.";
 
-      if (isCentral) {
-        document.getElementById("q-loc-returns").innerHTML = (q.pendingLocationReturns || []).length ? q.pendingLocationReturns.map(r => `
-          <div class="bg-slate-950 p-3 rounded-xl border border-sky-500/40 flex justify-between items-center gap-2">
-            <div><p class="font-bold text-white">${r.location} (${r.fromAdminName})</p><p class="text-[10px] text-sky-300">Returning ${r.quantity} × ${r.bookTitle} to Central BBT</p></div>
-            <div class="flex space-x-1.5"><button type="button" onclick="reviewLocReturn('${r.transactionId}','CONFIRM')" class="bg-sky-500 text-slate-950 font-extrabold px-2.5 py-1.5 rounded-lg">✓</button><button type="button" onclick="reviewLocReturn('${r.transactionId}','DECLINE')" class="bg-rose-500/20 text-rose-300 font-bold px-2.5 py-1.5 rounded-lg">✕</button></div>
-          </div>`).join("") : "No pending location pool returns.";
+        if (isMgr) {
+          document.getElementById("q-loc-returns").innerHTML = (q.pendingLocationReturns || []).length ? q.pendingLocationReturns.map(r => `
+            <div class="bg-slate-950 p-3 rounded-xl border border-sky-500/40 flex justify-between items-center gap-2">
+              <div><p class="font-bold text-white">${r.location} (${r.fromAdminName})</p><p class="text-[10px] text-sky-300">Returning ${r.quantity} × ${r.bookTitle} to Central BBT</p></div>
+              <div class="flex space-x-1.5"><button type="button" onclick="reviewLocReturn('${r.transactionId}','CONFIRM')" class="bg-sky-500 text-slate-950 font-extrabold px-2.5 py-1.5 rounded-lg">✓</button><button type="button" onclick="reviewLocReturn('${r.transactionId}','DECLINE')" class="bg-rose-500/20 text-rose-300 font-bold px-2.5 py-1.5 rounded-lg">✕</button></div>
+            </div>`).join("") : "No pending location pool returns.";
+        }
+
+        document.getElementById("q-disputed").innerHTML = (q.disputedIssuances || []).length ? q.disputedIssuances.map(d => `
+          <div class="bg-slate-950 p-3 rounded-xl border border-rose-500/40 space-y-2">
+            <div class="flex items-center space-x-2">${avatarImg(d.picture, d.devoteeName, "w-7 h-7")}<p class="font-bold text-white">${d.devoteeName} declined ${d.quantity} × ${d.bookTitle}</p></div>
+            <div class="flex items-center space-x-2"><input type="number" id="dq-${d.transactionId}" value="${d.quantity}" min="1" class="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"><button type="button" onclick="resolveDispute('${d.transactionId}','RESEND')" class="bg-amber-500 text-slate-950 font-bold px-2.5 py-1 rounded">Resend</button><button type="button" onclick="resolveDispute('${d.transactionId}','CANCEL')" class="bg-rose-500/20 text-rose-300 font-bold px-2 py-1 rounded">Cancel</button></div>
+          </div>`).join("") : "No disputed issuances.";
       }
-
-      document.getElementById("q-disputed").innerHTML = (q.disputedIssuances || []).length ? q.disputedIssuances.map(d => `
-        <div class="bg-slate-950 p-3 rounded-xl border border-rose-500/40 space-y-2">
-          <div class="flex items-center space-x-2">${avatarImg(d.picture, d.devoteeName, "w-7 h-7")}<p class="font-bold text-white">${d.devoteeName} declined ${d.quantity} × ${d.bookTitle}</p></div>
-          <div class="flex items-center space-x-2"><input type="number" id="dq-${d.transactionId}" value="${d.quantity}" min="1" class="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"><button type="button" onclick="resolveDispute('${d.transactionId}','RESEND')" class="bg-amber-500 text-slate-950 font-bold px-2.5 py-1 rounded">Resend</button><button type="button" onclick="resolveDispute('${d.transactionId}','CANCEL')" class="bg-rose-500/20 text-rose-300 font-bold px-2 py-1 rounded">Cancel</button></div>
-        </div>`).join("") : "No disputed issuances.";
     }
 
     function populateAssignDropdown() {
@@ -1635,10 +1825,7 @@
       e.preventDefault();
       const btn = document.getElementById("add-loc-btn"); btn.disabled = true; showToast("Creating location...");
       const qrFile = document.getElementById("new-loc-qr").files[0];
-      const r = await apiCall("SUPER_ADMIN_ADD_LOCATION", {
-        locationName: document.getElementById("new-loc-name").value.trim(),
-        qrBase64: qrFile ? await fileToBase64(qrFile) : ""
-      });
+      const r = await apiCall("SUPER_ADMIN_ADD_LOCATION", { locationName: document.getElementById("new-loc-name").value.trim(), qrBase64: qrFile ? await fileToBase64(qrFile) : "" });
       btn.disabled = false;
       if (r?.success) { showToast("Location & QR saved!"); e.target.reset(); loadDashboard(); } else showToast(r?.error || "Failed.");
     }
