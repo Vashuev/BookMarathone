@@ -63,6 +63,7 @@
          data-auto_prompt="false">
       </div>
       <div class="g_id_signin flex justify-center" data-type="standard" data-shape="rectangular" data-theme="filled_blue" data-size="large"></div>
+      
       <p id="login-status" class="text-xs text-amber-400 mt-6 hidden animate-pulse">Authenticating with Marathon Database...</p>
     </div>
   </div>
@@ -160,14 +161,6 @@
           <button type="button" onclick="openHistoryPage('')" class="bg-amber-500/20 text-amber-300 px-2.5 py-1.5 rounded-lg text-[10px] font-bold">View</button>
         </div>
 
-        <div id="handshake-container" class="hidden bg-rose-950/60 border-2 border-rose-500/50 p-4 rounded-2xl space-y-2.5 shadow-lg">
-          <div class="flex justify-between items-center">
-            <h3 class="text-xs font-extrabold uppercase text-rose-300">🔔 Books Assigned to You</h3>
-            <span class="text-[10px] bg-rose-500 text-white px-2 py-0.5 rounded-full font-bold">Action Needed</span>
-          </div>
-          <div id="handshake-list" class="space-y-2"></div>
-        </div>
-
         <!-- Score & Clickable Sponsorship Card -->
         <div class="grid grid-cols-2 gap-3">
           <div class="bg-gradient-to-br from-purple-900/50 to-slate-900 p-4 rounded-2xl border border-purple-500/30">
@@ -195,7 +188,7 @@
           </div>
         </div>
 
-        <!-- Book Distribution Laxmi + Extra Laxmi Card -->
+        <!-- Book Distribution Laxmi + Protected Extra Laxmi Card -->
         <div class="bg-slate-900 p-4 rounded-2xl border border-amber-500/30 space-y-3">
           <div class="flex justify-between items-center">
             <div>
@@ -218,7 +211,7 @@
             <span id="stat-settlement-badge" class="font-extrabold text-emerald-400">Due: ₹0</span>
           </div>
           <div id="stat-extra-laxmi-banner" class="hidden bg-emerald-950/50 border border-emerald-500/40 px-3 py-2 rounded-xl flex justify-between items-center text-[11px]">
-            <span class="text-emerald-300 font-bold">✨ Extra Laxmi Collected: <b id="stat-extra-laxmi-amt" class="text-white">₹0</b></span>
+            <span class="text-emerald-300 font-bold">✨ Locked Extra Laxmi: <b id="stat-extra-laxmi-amt" class="text-white">₹0</b></span>
             <span id="stat-extra-laxmi-pts" class="font-black text-purple-300">+0.0 pts</span>
           </div>
         </div>
@@ -334,14 +327,13 @@
               </div>
             </div>
 
-            <!-- SECTION 2: BOOK DISTRIBUTION LAXMI (WITH REMARKS + SEPARATE EXPENSE UPLOADER) -->
+            <!-- SECTION 2: BOOK DISTRIBUTION LAXMI -->
             <div class="space-y-3 pt-3 border-t border-slate-800">
               <div class="flex justify-between items-center">
                 <h4 class="text-xs font-extrabold uppercase text-amber-400">2. Book Distribution Laxmi</h4>
                 <span class="text-[10px] text-slate-400">Rem. Due: <b id="rpt-rem-due" class="text-amber-300">₹0</b></span>
               </div>
 
-              <!-- Cash + Remark -->
               <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <label class="text-xs text-emerald-400 font-bold shrink-0">💵 Cash / Offline (₹)</label>
@@ -350,7 +342,6 @@
                 <input type="text" id="rpt-cash-rem" placeholder="Cash remark (e.g., Handed to Manager / Location Admin)" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-[11px] text-white outline-none">
               </div>
 
-              <!-- Online + Remark + Online Screenshot -->
               <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <label class="text-xs text-sky-400 font-bold shrink-0">📱 Online / UPI (₹)</label>
@@ -363,7 +354,6 @@
                 </div>
               </div>
 
-              <!-- Expense + Remark + Separate Expense Bill Uploader -->
               <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <label class="text-xs text-rose-400 font-bold shrink-0">🧾 Field Expense (₹)</label>
@@ -380,10 +370,10 @@
               <div id="rpt-extra-notice" class="hidden bg-emerald-950/50 border border-emerald-500/40 p-2.5 rounded-xl text-[11px] text-emerald-300"></div>
             </div>
 
-            <!-- SECTION 3: DYNAMIC MULTI-DONOR SPONSORSHIPS (AUTO-EXPANDING) -->
+            <!-- SECTION 3: DYNAMIC MULTI-DONOR SPONSORSHIPS -->
             <div class="space-y-3 pt-3 border-t border-slate-800">
               <div>
-                <h4 class="text-xs font-extrabold uppercase text-blue-400">3. Sponsorships (₹100 = 1 Point)</h4>
+                <h4 class="text-xs font-extrabold uppercase text-blue-400">3. Sponsorships (₹100 = 1 Point • ₹200 = 1 BG)</h4>
                 <p class="text-[10px] text-slate-400">Start typing a sponsor — another form automatically appears below if you have multiple donors today.</p>
               </div>
               <div id="rpt-spon-container" class="space-y-3"></div>
@@ -395,27 +385,32 @@
       </section>
 
       <!-- ========================================== -->
-      <!-- VIEW 4: RANKINGS (WITH GMAIL AVATARS)      -->
+      <!-- VIEW 4: RANKINGS (RED->GREEN + 3-SEG BAR)  -->
       <!-- ========================================== -->
       <section id="view-leaderboard" class="app-view hidden space-y-4">
         <div class="bg-slate-900 p-5 rounded-2xl border border-amber-500/30 space-y-4">
           <div class="flex justify-between items-center">
             <div>
               <h3 class="text-base font-extrabold text-amber-400">🏆 Marathon Rankings</h3>
-              <p class="text-xs text-slate-400"><span id="lb-total-count">0</span> active distributors</p>
+              <p class="text-xs text-slate-400"><span id="lb-total-count">0</span> active distributors • Red → Green by Pledge %</p>
             </div>
             <select id="lb-sort" onchange="renderLeaderboard()" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-amber-300 outline-none">
-              <option value="score">By Points</option><option value="books">By Books</option><option value="laxmi">By Lakshmi</option>
+              <option value="score">By Points</option><option value="books">By Books</option><option value="laxmi">By Lakshmi</option><option value="pledge">By Pledge %</option>
             </select>
           </div>
           <input type="text" id="lb-search" oninput="renderLeaderboard()" placeholder="🔍 Search name or location..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
           <div id="leaderboard-podium" class="grid grid-cols-3 gap-2"></div>
-          <div id="leaderboard-list" class="space-y-2 pt-2 border-t border-slate-800"></div>
+          <div class="flex items-center justify-center space-x-3 text-[9px] text-slate-400 pt-1">
+            <span class="flex items-center"><span class="w-2 h-2 rounded-full bg-emerald-400 mr-1"></span>Actual BG</span>
+            <span class="flex items-center"><span class="w-2 h-2 rounded-full bg-sky-400 mr-1"></span>Sponsorship (₹200/BG)</span>
+            <span class="flex items-center"><span class="w-2 h-2 rounded-full bg-amber-400 mr-1"></span>Extra Laxmi (₹200/BG)</span>
+          </div>
+          <div id="leaderboard-list" class="space-y-2.5 pt-2 border-t border-slate-800"></div>
         </div>
       </section>
 
       <!-- ========================================== -->
-      <!-- VIEW 5: PLEDGES (WITH GMAIL AVATARS)       -->
+      <!-- VIEW 5: PLEDGES (RED->GREEN + 3-SEG BAR)   -->
       <!-- ========================================== -->
       <section id="view-pledge" class="app-view hidden space-y-4">
         <div id="my-pledge-card" class="bg-slate-900 p-5 rounded-2xl border border-amber-500/40 space-y-3">
@@ -427,11 +422,17 @@
             <div class="bg-slate-950 p-3.5 rounded-xl border border-amber-500/30 flex justify-between items-center">
               <div class="flex items-center space-x-2.5">
                 <img id="my-pledge-avatar" referrerpolicy="no-referrer" class="w-10 h-10 rounded-full border border-amber-500/50 object-cover" src="" alt="">
-                <div><p id="my-pledge-name" class="text-sm font-extrabold text-white"></p><p class="text-[11px] text-emerald-400">Distributed: <b id="my-pledge-dist">0</b> Gitas</p></div>
+                <div>
+                  <p id="my-pledge-name" class="text-sm font-extrabold text-white"></p>
+                  <p id="my-pledge-breakdown" class="text-[10px] text-slate-300">Actual: 0 • Spon: 0 • Extra: 0</p>
+                </div>
               </div>
-              <div class="text-right"><span id="my-pledge-count" class="text-2xl font-black text-amber-400">0</span><span class="text-[10px] text-amber-300 block">Pledged BG</span></div>
+              <div class="text-right">
+                <span id="my-pledge-count" class="text-2xl font-black text-amber-400">0</span>
+                <span class="text-[10px] text-amber-300 block">Pledged BG</span>
+              </div>
             </div>
-            <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800"><div id="my-pledge-bar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-400" style="width:0%"></div></div>
+            <div id="my-pledge-bar-wrap"></div>
             <button type="button" id="pledge-req-btn" onclick="handleRequestPledgeEdit()" class="w-full py-2.5 rounded-xl bg-slate-800 text-xs font-bold text-amber-300">🔒 Request Admin to Unlock Pledge</button>
             <p id="pledge-pending-msg" class="hidden text-center text-xs text-amber-300 bg-amber-500/10 py-2 rounded-xl">⏳ Edit request pending Admin approval.</p>
           </div>
@@ -444,10 +445,18 @@
 
         <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
           <div class="flex justify-between items-center">
-            <h4 class="text-xs font-extrabold uppercase text-slate-300">🔥 Overall Community Pledges</h4>
+            <div>
+              <h4 class="text-xs font-extrabold uppercase text-slate-300">🔥 Overall Community Pledges</h4>
+              <p class="text-[10px] text-slate-400">Color shifts Red (0%) → Green (100%+)</p>
+            </div>
             <span id="pledge-total-sum" class="text-xs font-extrabold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-lg">Total: 0 BG</span>
           </div>
-          <div id="community-pledges-list" class="space-y-2 text-xs text-slate-400"></div>
+          <div class="flex items-center justify-center space-x-3 text-[9px] text-slate-400">
+            <span class="flex items-center"><span class="w-2 h-2 rounded-full bg-emerald-400 mr-1"></span>Actual BG</span>
+            <span class="flex items-center"><span class="w-2 h-2 rounded-full bg-sky-400 mr-1"></span>Sponsorship</span>
+            <span class="flex items-center"><span class="w-2 h-2 rounded-full bg-amber-400 mr-1"></span>Extra Laxmi</span>
+          </div>
+          <div id="community-pledges-list" class="space-y-2.5 text-xs text-slate-400"></div>
         </div>
       </section>
 
@@ -557,11 +566,6 @@
       <!-- ========================================== -->
       <section id="view-admin" class="app-view hidden space-y-4">
 
-        <div id="admin-pool-handshake-box" class="hidden bg-rose-950/60 border-2 border-rose-500/50 p-4 rounded-2xl space-y-2">
-          <h3 class="text-xs font-extrabold uppercase text-rose-300">🔔 Central Stock Sent to Your Location Pool</h3>
-          <div id="admin-pool-handshake-list" class="space-y-2"></div>
-        </div>
-
         <div id="admin-subtab-bar" class="grid grid-cols-3 gap-1.5 bg-slate-900 p-1.5 rounded-2xl border border-slate-800">
           <button type="button" onclick="switchAdminTab('home')" id="adm-tab-home" class="py-2 rounded-xl text-[11px] font-extrabold bg-amber-500 text-slate-950">📊 Overview</button>
           <button type="button" onclick="switchAdminTab('queues')" id="adm-tab-queues" class="relative py-2 rounded-xl text-[11px] font-extrabold text-slate-400">✅ Verify <span id="adm-queue-pill" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px]">0</span></button>
@@ -600,7 +604,6 @@
               </div>
             </div>
 
-            <!-- LEVEL 2 DRILL-DOWN: Location Book-Wise Summary + Location Distributors -->
             <div id="central-drilldown-box" class="hidden space-y-3 bg-slate-900/90 p-3.5 rounded-2xl border-2 border-sky-500/40 shadow-xl">
               <div class="flex justify-between items-center">
                 <div>
@@ -609,8 +612,6 @@
                 </div>
                 <button type="button" onclick="document.getElementById('central-drilldown-box').classList.add('hidden')" class="text-[11px] bg-slate-800 px-2.5 py-1 rounded-lg text-slate-300 font-bold">✕ Close</button>
               </div>
-
-              <!-- Location Book-Wise Table -->
               <div class="bg-slate-950 rounded-xl border border-emerald-500/30 overflow-hidden">
                 <div class="px-3 py-2 border-b border-slate-800 bg-slate-900/60">
                   <h5 class="text-[10px] font-extrabold uppercase text-emerald-400">📚 Location Book-Wise Breakdown</h5>
@@ -624,8 +625,6 @@
                   </table>
                 </div>
               </div>
-
-              <!-- Location Distributors Table -->
               <div class="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
                 <div class="px-3 py-2 border-b border-slate-800 bg-slate-900/60">
                   <h5 class="text-[10px] font-extrabold uppercase text-amber-400">👥 Distributors (Tap for History)</h5>
@@ -642,7 +641,7 @@
             </div>
           </div>
 
-          <!-- LOCATION ADMIN OVERVIEW -->
+          <!-- LOCATION ADMIN OVERVIEW (INCLUDES LOCATION BOOK-WISE TABLE) -->
           <div id="location-admin-home-block" class="hidden space-y-4">
             <div class="bg-gradient-to-br from-emerald-900/30 to-slate-900 p-4 rounded-2xl border border-emerald-500/40 space-y-3">
               <div class="flex justify-between items-center">
@@ -656,7 +655,28 @@
                 <div class="bg-slate-950 p-2 rounded-xl border border-emerald-500/30"><span class="text-[8px] text-emerald-400 block uppercase">Distributed</span><b id="la-dist" class="text-base text-emerald-400">0</b></div>
               </div>
               <div id="la-cat-breakdown" class="grid grid-cols-4 gap-1.5 text-center text-[10px] pt-1"></div>
-              <div id="la-pool-grid" class="grid grid-cols-2 gap-2 max-h-36 overflow-y-auto pt-1"></div>
+            </div>
+
+            <div class="bg-slate-900 rounded-2xl border border-emerald-500/30 overflow-hidden shadow-lg">
+              <div class="p-3.5 border-b border-slate-800 bg-slate-950/60">
+                <h4 class="text-xs font-extrabold uppercase text-emerald-400">📚 Location Book-Wise Allocation & Distribution</h4>
+                <p class="text-[10px] text-slate-400">Exact stock received, assigned to devotees, distributed & available in pool</p>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-[11px]">
+                  <thead class="bg-slate-950 text-[9px] uppercase text-slate-400 border-b border-slate-800">
+                    <tr>
+                      <th class="p-2.5">Book Name</th>
+                      <th class="p-2 text-right">Rec.</th>
+                      <th class="p-2 text-right">Ass.</th>
+                      <th class="p-2 text-right">Dist.</th>
+                      <th class="p-2 text-right">Ret.</th>
+                      <th class="p-2 text-right">Pool</th>
+                    </tr>
+                  </thead>
+                  <tbody id="la-book-table-body" class="divide-y divide-slate-800"></tbody>
+                </table>
+              </div>
             </div>
 
             <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden">
@@ -695,7 +715,7 @@
             </div>
           </div>
 
-          <!-- SECTION 2: REPORTS, PAYMENTS & BOOK RETURNS (Manager & Location_Admin ONLY; Hidden from Super_Admin) -->
+          <!-- SECTION 2: REPORTS & BOOK RETURNS (Manager & Location_Admin ONLY; Hidden from Super_Admin) -->
           <div id="queue-sec-2-ops" class="bg-slate-900 p-4 rounded-2xl border border-purple-500/40 space-y-4">
             <h3 class="text-xs font-extrabold uppercase text-purple-400">Section 2: Reports, Payments & Book Returns</h3>
             <div>
@@ -710,17 +730,16 @@
               <h4 class="font-bold text-sky-400 mb-2">🏛️ Pending Location Pool Returns (Central BBT)</h4>
               <div id="q-loc-returns" class="space-y-2 text-slate-400">None</div>
             </div>
-            <div class="pt-3 border-t border-slate-800">
-              <h4 class="font-bold text-rose-400 mb-2">⚠️ Disputed Book Issuances</h4>
-              <div id="q-disputed" class="space-y-2 text-slate-400">None</div>
-            </div>
           </div>
         </div>
 
-        <!-- SUB-TAB 3: ASSIGN BOOKS -->
+        <!-- SUB-TAB 3: ASSIGN BOOKS (AUTO-ACCEPTED IMMEDIATELY) -->
         <div id="admin-panel-issue" class="hidden bg-slate-900 p-5 rounded-2xl border border-amber-500/40 space-y-4">
           <div class="flex justify-between items-center">
-            <h3 class="text-sm font-extrabold text-amber-400">⚡ Assign Books</h3>
+            <div>
+              <h3 class="text-sm font-extrabold text-amber-400">⚡ Assign Books</h3>
+              <p class="text-[10px] text-slate-400">Assigned books are added directly to the recipient's inventory</p>
+            </div>
             <button type="button" onclick="resetMatrix('adm')" class="text-[11px] text-slate-400 underline">Reset</button>
           </div>
           <div id="super-issue-mode-wrap" class="hidden bg-slate-950 p-3 rounded-xl border border-sky-500/30">
@@ -736,7 +755,7 @@
               <span>Total: <b id="adm-total-qty" class="text-white">0 copies</b></span><span>Worth: <b id="adm-total-worth" class="text-amber-400">₹0</b></span>
             </div>
             <input type="text" id="adm-remarks" placeholder="Remarks..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs outline-none">
-            <button type="submit" class="w-full bg-amber-500 text-slate-950 font-extrabold py-3 rounded-xl text-xs">Send Book Allocation Handshake</button>
+            <button type="submit" class="w-full bg-amber-500 text-slate-950 font-extrabold py-3 rounded-xl text-xs">Assign Books Directly to Inventory</button>
           </form>
         </div>
 
@@ -816,6 +835,37 @@
     const avatarImg = (u, n, sz = "w-7 h-7") => `<img referrerpolicy="no-referrer" src="${avatarSrc(u, n)}" onerror="this.src='${avatarSrc('', n)}'" class="${sz} rounded-full object-cover border border-slate-700 shrink-0" alt="">`;
     const todayIso = () => new Date().toISOString().split("T")[0];
 
+    // Smooth Red (0%) -> Amber (50%) -> Emerald Green (100%+) card styling
+    function pledgeCardStyle(pctTotal) {
+      const clamped = Math.max(0, Math.min(100, safeNum(pctTotal)));
+      const hue = Math.round((clamped / 100) * 142);
+      return `background-color: hsla(${hue}, 68%, 17%, 0.55); border-color: hsla(${hue}, 78%, 48%, 0.55);`;
+    }
+
+    // 3-Segment Progress Bar (Emerald = Actual BG, Sky = Sponsorship, Amber = Extra Laxmi) + % Breakdown
+    function renderThreeSegmentBar(pctActual, pctSponsored, pctExtra, pctTotal) {
+      const a = Math.max(0, safeNum(pctActual)), s = Math.max(0, safeNum(pctSponsored)), ex = Math.max(0, safeNum(pctExtra)), tot = Math.max(0, safeNum(pctTotal));
+      const scale = tot > 100 ? (100 / tot) : 1;
+      const wA = (a * scale).toFixed(2), wS = (s * scale).toFixed(2), wE = (ex * scale).toFixed(2);
+      const totColor = tot >= 100 ? "text-emerald-300" : (tot > 0 ? "text-amber-300" : "text-rose-300");
+      return `
+        <div class="space-y-1">
+          <div class="w-full h-2.5 bg-slate-950/90 rounded-full overflow-hidden flex border border-slate-800/90">
+            <div class="h-full bg-emerald-400 transition-all" style="width:${wA}%"></div>
+            <div class="h-full bg-sky-400 transition-all" style="width:${wS}%"></div>
+            <div class="h-full bg-amber-400 transition-all" style="width:${wE}%"></div>
+          </div>
+          <div class="flex justify-between items-center text-[9px] text-slate-300">
+            <div class="flex flex-wrap gap-x-2">
+              <span class="text-emerald-300 font-semibold">Act: ${a.toFixed(1)}%</span>
+              <span class="text-sky-300 font-semibold">Spon: ${s.toFixed(1)}%</span>
+              <span class="text-amber-300 font-semibold">Extra: ${ex.toFixed(1)}%</span>
+            </div>
+            <span class="font-black ${totColor}">${tot.toFixed(1)}%</span>
+          </div>
+        </div>`;
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       const rptDate = document.getElementById("rpt-date");
       rptDate.value = todayIso(); rptDate.max = todayIso();
@@ -830,10 +880,6 @@
         } catch (e) { logout(); }
       }
     });
-
-    // =========================================================
-    // DYNAMIC AUTO-EXPANDING MULTI-DONOR SPONSORSHIP BLOCKS
-    // =========================================================
 
     function initSponsorshipBlocks() {
       const box = document.getElementById("rpt-spon-container");
@@ -878,10 +924,6 @@
       const hasAmt = safeNum(lastBlock.querySelector(".sp-amt").value) > 0;
       if (hasName || hasAmt) appendSponsorshipBlock();
     }
-
-    // =========================================================
-    // AUTH & ROLE ROUTING
-    // =========================================================
 
     async function handleCredentialResponse(resp) {
       document.getElementById("login-status").classList.remove("hidden");
@@ -956,11 +998,11 @@
         if (isSuper) {
           document.getElementById("adm-tab-super").classList.remove("hidden");
           document.getElementById("q-incomplete-wrap").classList.remove("hidden");
-          document.getElementById("queue-sec-2-ops").classList.add("hidden"); // Super Admin: Section 1 ONLY
+          document.getElementById("queue-sec-2-ops").classList.add("hidden");
         } else if (isMgr) {
           document.getElementById("adm-tab-bbt").classList.remove("hidden");
           document.getElementById("q-loc-returns-wrap").classList.remove("hidden");
-          document.getElementById("queue-sec-1-users").classList.add("hidden"); // Manager: Section 2 ONLY
+          document.getElementById("queue-sec-1-users").classList.add("hidden");
         }
         nav("admin", document.getElementById("bnav-central-home"));
       } else {
@@ -1009,10 +1051,6 @@
       document.getElementById("ret-tab-pool").className = m === "pool" ? "py-2 rounded-xl text-xs font-extrabold bg-sky-500 text-slate-950" : "py-2 rounded-xl text-xs font-extrabold text-slate-400";
     }
 
-    // =========================================================
-    // LOCATION PAYMENT QR MODAL
-    // =========================================================
-
     function extractDriveId(url) {
       const m = String(url || "").match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || String(url || "").match(/[?&]id=([a-zA-Z0-9_-]+)/);
       return m ? m[1] : "";
@@ -1036,10 +1074,6 @@
       document.getElementById("qr-modal").classList.remove("hidden");
     }
     function closeQrModal() { document.getElementById("qr-modal").classList.add("hidden"); }
-
-    // =========================================================
-    // SPONSORSHIP DIRECTORY VIEW (ROLE-SCOPED)
-    // =========================================================
 
     function openSponsorshipView() {
       if (currentView !== "sponsorships") sponReturnView = currentView;
@@ -1095,10 +1129,6 @@
       }).join("") : `<p class="text-center text-slate-500 py-8">No sponsorship records found.</p>`;
     }
 
-    // =========================================================
-    // SMART SYNC (CacheService + Visibility)
-    // =========================================================
-
     function initSmartVisibilitySync() {
       document.addEventListener("visibilitychange", () => {
         if (!activeSession || activeSession.user?.status !== "Active") return;
@@ -1135,10 +1165,6 @@
         }
       } finally { isPingInFlight = false; }
     }
-
-    // =========================================================
-    // DASHBOARD LOAD & RENDER
-    // =========================================================
 
     async function loadDashboard(showSyncToast = false) {
       if (showSyncToast) showToast("Syncing with database...");
@@ -1211,26 +1237,10 @@
             <div class="text-right"><p class="font-black text-emerald-400">${b.inHand} in hand</p><p class="text-[10px] text-amber-400">₹${safeNum(b.worth).toLocaleString()}</p></div>
           </div>`).join("")
         : `<p class="text-xs text-slate-500 text-center py-2">No books currently in hand.</p>`;
-
-      const hs = (dashData.pendingAcceptances || []).filter(h => h.movementType === "ADMIN_ISSUE");
-      document.getElementById("handshake-container").classList.toggle("hidden", hs.length === 0);
-      document.getElementById("handshake-list").innerHTML = hs.map(h => `
-        <div class="bg-slate-900 p-3 rounded-xl border border-rose-500/40 flex justify-between items-center gap-2">
-          <div><p class="text-xs font-bold text-white">${h.quantity} × ${h.bookTitle}</p><p class="text-[10px] text-rose-300">By ${h.issuedBy} • Worth ₹${h.worth}</p></div>
-          <div class="flex space-x-1.5"><button type="button" onclick="respondHandshake('${h.transactionId}','ACCEPT')" class="bg-emerald-500 text-slate-950 text-[11px] font-extrabold px-3 py-1.5 rounded-lg">✓ Accept</button><button type="button" onclick="respondHandshake('${h.transactionId}','DECLINE')" class="bg-rose-500/20 text-rose-300 text-[11px] font-bold px-2.5 py-1.5 rounded-lg">✕</button></div>
-        </div>`).join("");
     }
 
     function renderAdminAndCentralHome() {
       const role = activeSession.user.role, isCentral = (role === "Super_Admin" || role === "Manager");
-
-      const poolHs = (dashData.pendingAcceptances || []).filter(h => h.movementType === "SUPER_ADMIN_TO_ADMIN");
-      document.getElementById("admin-pool-handshake-box").classList.toggle("hidden", poolHs.length === 0);
-      document.getElementById("admin-pool-handshake-list").innerHTML = poolHs.map(h => `
-        <div class="bg-slate-900 p-3 rounded-xl border border-rose-500/40 flex justify-between items-center gap-2">
-          <div><p class="text-xs font-bold text-white">${h.quantity} × ${h.bookTitle}</p><p class="text-[10px] text-rose-300">Central Stock by ${h.issuedBy}</p></div>
-          <div class="flex space-x-1.5"><button type="button" onclick="respondHandshake('${h.transactionId}','ACCEPT')" class="bg-emerald-500 text-slate-950 text-[11px] font-extrabold px-3 py-1.5 rounded-lg">✓ Accept</button><button type="button" onclick="respondHandshake('${h.transactionId}','DECLINE')" class="bg-rose-500/20 text-rose-300 text-[11px] font-bold px-2.5 py-1.5 rounded-lg">✕</button></div>
-        </div>`).join("");
 
       if (isCentral && dashData.centralOverview) {
         const s = dashData.centralOverview.centralBbtSummary;
@@ -1266,11 +1276,17 @@
         document.getElementById("la-dist").innerText = ls.distributedByDistributors;
         const cats = ls.receivedByCategory || {};
         document.getElementById("la-cat-breakdown").innerHTML = ["Maha-Big", "Big", "Medium", "Small"].map(k => `<div class="bg-slate-950/80 py-1 rounded-lg border border-slate-800 text-slate-400">${k}: <b class="text-white">${cats[k]||0}</b></div>`).join("");
-        document.getElementById("la-pool-grid").innerHTML = (dashData.adminStockPool || []).map(p => `
-          <div class="bg-slate-950 p-2 rounded-xl border border-slate-800 flex justify-between items-center text-[10px]">
-            <span class="font-bold text-white truncate pr-1">${p.title}</span>
-            <span class="font-black px-1.5 py-0.5 rounded ${p.availablePool > 0 ? 'bg-sky-500/20 text-sky-300' : 'bg-rose-500/20 text-rose-300'}">${p.availablePool}</span>
-          </div>`).join("");
+
+        const locBooks = dashData.locationAdminOverview.bookBreakdown || [];
+        document.getElementById("la-book-table-body").innerHTML = locBooks.length ? locBooks.map(b => `
+          <tr class="hover:bg-slate-950/60">
+            <td class="p-2.5 font-bold text-white">${b.title}</td>
+            <td class="p-2 text-right font-bold text-slate-200">${b.receivedFromSuper}</td>
+            <td class="p-2 text-right font-bold text-amber-400">${b.issuedToDistributors}</td>
+            <td class="p-2 text-right font-bold text-emerald-400">${b.distributedByDistributors}</td>
+            <td class="p-2 text-right text-slate-300">${b.returnedToSuper}</td>
+            <td class="p-2 text-right font-black text-sky-400">${b.availablePool}</td>
+          </tr>`).join("") : `<tr><td colspan="6" class="p-4 text-center text-slate-500">No books allocated to your location yet.</td></tr>`;
 
         const devs = dashData.locationAdminOverview.devoteeSummaryTable || [];
         document.getElementById("la-devotee-table-body").innerHTML = devs.length ? devs.map(d => `
@@ -1284,7 +1300,6 @@
       }
     }
 
-    // LEVEL 2 DRILL-DOWN: Location Book-Wise Table + Location Distributors
     function drillDownLocation(locationName) {
       const box = document.getElementById("central-drilldown-box");
       document.getElementById("central-drilldown-title").innerText = `📍 ${locationName} — Breakdown`;
@@ -1312,10 +1327,6 @@
       box.classList.remove("hidden");
       box.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
-
-    // =========================================================
-    // HISTORY PAGE + PER-BOOK SUMMARY TABLE + REMARKS & PROOFS
-    // =========================================================
 
     function openHistoryPage(targetDevoteeId) {
       if (currentView !== "history") historyReturnView = currentView;
@@ -1390,10 +1401,6 @@
       }).join("");
     }
 
-    // =========================================================
-    // MATRICES & DAILY REPORT SUBMISSION
-    // =========================================================
-
     function renderAllMatrices() {
       const role = activeSession.user.role, isCentral = (role === "Super_Admin" || role === "Manager");
       const ledgerMap = {}, poolMap = {};
@@ -1464,7 +1471,7 @@
 
     function updateReportLaxmiPreview() {
       const c = safeNum(document.getElementById("rpt-cash").value), o = safeNum(document.getElementById("rpt-online").value), ex = safeNum(document.getElementById("rpt-expense").value);
-      const submitted = c + o + ex, remDue = dashData ? safeNum(dashData.scorecard.remainingUnsettledDue) : 0;
+      const submitted = c + o + ex;
 
       const warn = document.getElementById("rpt-shortfall-warning");
       if (currentExpectedLaxmi > 0 && submitted < currentExpectedLaxmi) {
@@ -1474,10 +1481,10 @@
       } else warn.classList.add("hidden");
 
       const extraBox = document.getElementById("rpt-extra-notice");
-      if (submitted > remDue && submitted > 0) {
-        const extra = submitted - remDue;
+      if (submitted > currentExpectedLaxmi && submitted > 0) {
+        const extra = submitted - currentExpectedLaxmi;
         extraBox.classList.remove("hidden");
-        extraBox.innerHTML = `✨ <b>Extra Laxmi:</b> ₹${remDue.toLocaleString()} clears Book Due to ₹0, and extra <b>₹${extra.toLocaleString()}</b> stays in Laxmi and awards <b>+${(extra / 100).toFixed(2)} Marathon pts</b> (₹100 = 1 pt).`;
+        extraBox.innerHTML = `✨ <b>Extra Laxmi:</b> ₹${extra.toLocaleString()} above today's book worth locks into Extra Laxmi (+${(extra / 100).toFixed(2)} Marathon pts & +${(extra / 200).toFixed(2)} BG Pledge progress).`;
       } else extraBox.classList.add("hidden");
     }
 
@@ -1493,7 +1500,6 @@
       const booksArray = []; document.querySelectorAll(".rpt-book-qty").forEach(i => { const q = parseInt(i.value, 10) || 0; if (q > 0) booksArray.push({ bookId: i.dataset.bookid, quantity: q }); });
       const lxProof = document.getElementById("rpt-lx-proof").files[0], expProof = document.getElementById("rpt-exp-proof").files[0];
 
-      // Gather all filled sponsorship blocks dynamically
       const sponsorshipsArray = [];
       const blocks = document.querySelectorAll("#rpt-spon-container .spon-block");
       for (const blk of blocks) {
@@ -1526,43 +1532,47 @@
       else showToast(res ? res.error : "Submission failed.");
     }
 
-    // =========================================================
-    // LEADERBOARD, PLEDGES, CHAT & BIFURCATED QUEUES
-    // =========================================================
-
     function renderLeaderboard() {
       const sortBy = document.getElementById("lb-sort").value, q = (document.getElementById("lb-search").value || "").toLowerCase();
       const role = activeSession.user.role, isAnyPriv = role !== "Distributor";
       const list = [...(dashData.leaderboard || [])].sort((a, b) => {
         if (sortBy === "books") return b.booksDistributed - a.booksDistributed || b.totalScore - a.totalScore;
         if (sortBy === "laxmi") return (b.verifiedLaxmi + b.verifiedSponsorship) - (a.verifiedLaxmi + a.verifiedSponsorship);
+        if (sortBy === "pledge") return b.pctTotal - a.pctTotal || b.totalScore - a.totalScore;
         return b.totalScore - a.totalScore || b.booksDistributed - a.booksDistributed;
       }).map((e, i) => ({ ...e, rank: i + 1 }));
 
       document.getElementById("lb-total-count").innerText = list.length;
       const medals = ["🥇", "🥈", "🥉"];
       document.getElementById("leaderboard-podium").innerHTML = list.slice(0, 3).map((u, i) => `
-        <div class="bg-slate-950 p-2.5 rounded-xl border ${i === 0 ? 'border-amber-500/50' : 'border-slate-800'} text-center flex flex-col items-center">
+        <div style="${pledgeCardStyle(u.pctTotal)}" class="p-2.5 rounded-xl border text-center flex flex-col items-center">
           <div class="text-base">${medals[i]}</div>
           ${avatarImg(u.picture, u.name, "w-10 h-10 my-1")}
           <p class="text-[11px] font-extrabold text-white truncate w-full">${u.name}</p>
           <p class="text-[9px] text-sky-300 truncate w-full">${u.location}</p>
-          <p class="text-xs font-black text-amber-400 mt-0.5">${safeNum(u.totalScore).toFixed(1)} pts</p>
+          <p class="text-xs font-black text-amber-300 mt-0.5">${safeNum(u.totalScore).toFixed(1)} pts</p>
+          ${u.bgPledgeCount > 0 ? `<p class="text-[9px] font-bold text-slate-200">${safeNum(u.pctTotal).toFixed(0)}% of ${u.bgPledgeCount} BG</p>` : ""}
         </div>`).join("");
 
       document.getElementById("leaderboard-list").innerHTML = list.filter(u => u.name.toLowerCase().includes(q) || u.location.toLowerCase().includes(q)).map(u => {
         const canInspect = isAnyPriv && (role === "Super_Admin" || role === "Manager" || u.location.toLowerCase() === activeSession.user.baseLocation.toLowerCase());
+        const barHtml = u.bgPledgeCount > 0
+          ? `<div class="mt-2 pt-1.5 border-t border-white/10">${renderThreeSegmentBar(u.pctActual, u.pctSponsored, u.pctExtra, u.pctTotal)}</div>`
+          : "";
         return `
-          <div ${canInspect ? `onclick="openHistoryPage('${u.devoteeId}')"` : ""} class="bg-slate-950 px-3 py-2.5 rounded-xl border ${u.devoteeId === activeSession.user.devoteeId ? 'border-amber-500/60' : 'border-slate-800'} flex justify-between items-center text-xs ${canInspect ? 'cursor-pointer hover:bg-slate-900' : ''}">
-            <div class="flex items-center space-x-2.5 min-w-0">
-              <span class="w-6 text-[10px] font-black text-slate-400 shrink-0">#${u.rank}</span>
-              ${avatarImg(u.picture, u.name, "w-8 h-8")}
-              <div class="truncate">
-                <p class="font-bold text-white truncate">${u.name} <span class="text-[10px] text-sky-300">(${u.location})</span></p>
-                <p class="text-[10px] text-slate-400">📚 ${u.booksDistributed} Dist • ₹${(u.verifiedLaxmi + u.verifiedSponsorship).toLocaleString()}</p>
+          <div ${canInspect ? `onclick="openHistoryPage('${u.devoteeId}')"` : ""} style="${pledgeCardStyle(u.pctTotal)}" class="px-3 py-2.5 rounded-xl border text-xs ${canInspect ? 'cursor-pointer hover:brightness-110 transition' : ''}">
+            <div class="flex justify-between items-center">
+              <div class="flex items-center space-x-2.5 min-w-0">
+                <span class="w-6 text-[10px] font-black text-slate-200 shrink-0">#${u.rank}</span>
+                ${avatarImg(u.picture, u.name, "w-8 h-8")}
+                <div class="truncate">
+                  <p class="font-bold text-white truncate">${u.name} <span class="text-[10px] text-sky-200">(${u.location})</span></p>
+                  <p class="text-[10px] text-slate-200/80">📚 ${u.booksDistributed} Dist • ₹${(u.verifiedLaxmi + u.verifiedSponsorship).toLocaleString()}${u.bgPledgeCount > 0 ? ` • 🙏 ${u.bgPledgeCount} BG` : ""}</p>
+                </div>
               </div>
+              <span class="font-black text-white shrink-0 ml-2">${safeNum(u.totalScore).toFixed(1)} pts</span>
             </div>
-            <span class="font-black text-purple-400 shrink-0 ml-2">${safeNum(u.totalScore).toFixed(1)} pts</span>
+            ${barHtml}
           </div>`;
       }).join("");
     }
@@ -1574,8 +1584,8 @@
         document.getElementById("my-pledge-avatar").src = avatarSrc(mp.picture, mp.devoteeName);
         document.getElementById("my-pledge-name").innerText = mp.devoteeName;
         document.getElementById("my-pledge-count").innerText = mp.bgPledgeCount;
-        document.getElementById("my-pledge-dist").innerText = mp.bgDistributed;
-        document.getElementById("my-pledge-bar").style.width = `${Math.min(100, Math.round((mp.bgDistributed / Math.max(1, mp.bgPledgeCount)) * 100))}%`;
+        document.getElementById("my-pledge-breakdown").innerText = `Actual: ${safeNum(mp.bgDistributed)} • Spon: ${safeNum(mp.bgSponsored).toFixed(1)} • Extra: ${safeNum(mp.bgExtraLaxmi).toFixed(1)} BG`;
+        document.getElementById("my-pledge-bar-wrap").innerHTML = renderThreeSegmentBar(mp.pctActual, mp.pctSponsored, mp.pctExtra, mp.pctTotal);
         const unlocked = mp.editStatus === "EDIT_APPROVED", req = mp.editStatus === "EDIT_REQUESTED";
         document.getElementById("pledge-status-badge").innerText = unlocked ? "Unlocked" : (req ? "Pending Admin" : "Locked");
         document.getElementById("form-pledge").classList.toggle("hidden", !unlocked);
@@ -1586,16 +1596,19 @@
       const all = dashData.pledges?.allPledges || [];
       document.getElementById("pledge-total-sum").innerText = `Total: ${all.reduce((s, p) => s + safeNum(p.bgPledgeCount), 0)} BG`;
       document.getElementById("community-pledges-list").innerHTML = all.map((p, i) => `
-        <div class="bg-slate-950 px-3 py-2.5 rounded-xl border border-slate-800 flex justify-between items-center">
-          <div class="flex items-center space-x-2.5 min-w-0">
-            <span class="text-[10px] font-black text-slate-400 w-5">#${i + 1}</span>
-            ${avatarImg(p.picture, p.devoteeName, "w-8 h-8")}
-            <div class="truncate">
-              <p class="font-bold text-white truncate">${p.devoteeName} <span class="text-[10px] text-sky-300">(${p.location})</span></p>
-              <p class="text-[10px] text-emerald-400">Distributed: ${p.bgDistributed} Gitas</p>
+        <div style="${pledgeCardStyle(p.pctTotal)}" class="p-3 rounded-xl border space-y-2">
+          <div class="flex justify-between items-center">
+            <div class="flex items-center space-x-2.5 min-w-0">
+              <span class="text-[10px] font-black text-slate-200 w-5">#${i + 1}</span>
+              ${avatarImg(p.picture, p.devoteeName, "w-8 h-8")}
+              <div class="truncate">
+                <p class="font-bold text-white truncate">${p.devoteeName} <span class="text-[10px] text-sky-200">(${p.location})</span></p>
+                <p class="text-[10px] text-slate-200/80">BG Eq: ${safeNum(p.bgTotalCompleted).toFixed(1)} / ${p.bgPledgeCount} (Act:${safeNum(p.bgDistributed)} • Sp:${safeNum(p.bgSponsored).toFixed(1)} • Ex:${safeNum(p.bgExtraLaxmi).toFixed(1)})</p>
+              </div>
             </div>
+            <span class="text-sm font-black text-amber-300 shrink-0 ml-2">${p.bgPledgeCount} BG</span>
           </div>
-          <span class="text-sm font-black text-amber-400 shrink-0 ml-2">${p.bgPledgeCount} BG</span>
+          ${renderThreeSegmentBar(p.pctActual, p.pctSponsored, p.pctExtra, p.pctTotal)}
         </div>`).join("");
     }
 
@@ -1623,7 +1636,6 @@
           </div>`).join("");
       }
 
-      // SECTION 1: Users & Pledges (Super_Admin & Location_Admin ONLY)
       if (!isMgr) {
         const locOpts = (uLoc) => (dashData.locations || []).filter(l => l.isActive !== false)
           .map(l => `<option value="${l.name}" ${l.name.toLowerCase() === String(uLoc || "").toLowerCase() ? "selected" : ""}>${l.name}</option>`).join("");
@@ -1653,7 +1665,6 @@
         }
       }
 
-      // SECTION 2: Reports, Returns & Disputes (Manager & Location_Admin ONLY; Super_Admin Excluded)
       if (!isSuper) {
         document.getElementById("q-unified-reports").innerHTML = (q.unifiedPendingReports || []).length ? q.unifiedPendingReports.map(r => {
           const lx = r.laxmi;
@@ -1699,12 +1710,6 @@
               <div class="flex space-x-1.5"><button type="button" onclick="reviewLocReturn('${r.transactionId}','CONFIRM')" class="bg-sky-500 text-slate-950 font-extrabold px-2.5 py-1.5 rounded-lg">✓</button><button type="button" onclick="reviewLocReturn('${r.transactionId}','DECLINE')" class="bg-rose-500/20 text-rose-300 font-bold px-2.5 py-1.5 rounded-lg">✕</button></div>
             </div>`).join("") : "No pending location pool returns.";
         }
-
-        document.getElementById("q-disputed").innerHTML = (q.disputedIssuances || []).length ? q.disputedIssuances.map(d => `
-          <div class="bg-slate-950 p-3 rounded-xl border border-rose-500/40 space-y-2">
-            <div class="flex items-center space-x-2">${avatarImg(d.picture, d.devoteeName, "w-7 h-7")}<p class="font-bold text-white">${d.devoteeName} declined ${d.quantity} × ${d.bookTitle}</p></div>
-            <div class="flex items-center space-x-2"><input type="number" id="dq-${d.transactionId}" value="${d.quantity}" min="1" class="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white"><button type="button" onclick="resolveDispute('${d.transactionId}','RESEND')" class="bg-amber-500 text-slate-950 font-bold px-2.5 py-1 rounded">Resend</button><button type="button" onclick="resolveDispute('${d.transactionId}','CANCEL')" class="bg-rose-500/20 text-rose-300 font-bold px-2 py-1 rounded">Cancel</button></div>
-          </div>`).join("") : "No disputed issuances.";
       }
     }
 
@@ -1775,10 +1780,6 @@
         </div>`).join("") : `<p class="text-center text-slate-500 py-6">No videos posted yet.</p>`;
     }
 
-    // =========================================================
-    // API CALLS & EVENT HANDLERS
-    // =========================================================
-
     async function apiCall(action, payload = {}, includeToken = true) {
       if (includeToken && activeSession?.user) { payload.idToken = activeSession.idToken; payload.userEmail = activeSession.user.email; payload.devoteeId = activeSession.user.devoteeId; payload.userPicture = activeSession.user.picture || ""; }
       payload.action = action;
@@ -1788,10 +1789,6 @@
       } catch (e) { if (action !== "CHECK_UNREAD_PING") showToast("Network error."); return null; }
     }
 
-    async function respondHandshake(transactionId, decision) {
-      if (decision === "DECLINE") return openRecheckModal("Decline Books", "Reason:", async reason => { const r = await apiCall("RESPOND_HANDSHAKE", { transactionId, decision, reason }); if (r?.success) { showToast("Declined."); loadDashboard(); } });
-      showToast("Accepting..."); const r = await apiCall("RESPOND_HANDSHAKE", { transactionId, decision }); if (r?.success) { showToast("Accepted!"); loadDashboard(); }
-    }
     async function handleReturnSubmit(e) {
       e.preventDefault();
       const booksArray = []; document.querySelectorAll(".ret-book-qty").forEach(i => { const q = parseInt(i.value, 10) || 0; if (q > 0) booksArray.push({ bookId: i.dataset.bookid, quantity: q }); });
@@ -1811,8 +1808,8 @@
       const targetDevoteeId = document.getElementById("adm-target-user").value, booksArray = [];
       document.querySelectorAll(".adm-book-qty").forEach(i => { const q = parseInt(i.value, 10) || 0; if (q > 0) booksArray.push({ bookId: i.dataset.bookid, quantity: q }); });
       if (!targetDevoteeId || !booksArray.length) return showToast("Select recipient and quantity > 0.");
-      showToast("Issuing books..."); const r = await apiCall("ADMIN_ISSUE_BOOKS", { targetDevoteeId, booksArray, remarks: document.getElementById("adm-remarks").value, isDirectOverride: document.getElementById("adm-direct-override")?.checked || false });
-      if (r?.success) { showToast("Books issued!"); resetMatrix("adm"); document.getElementById("adm-remarks").value = ""; loadDashboard(); } else showToast(r?.error || "Failed.");
+      showToast("Assigning books..."); const r = await apiCall("ADMIN_ISSUE_BOOKS", { targetDevoteeId, booksArray, remarks: document.getElementById("adm-remarks").value, isDirectOverride: document.getElementById("adm-direct-override")?.checked || false });
+      if (r?.success) { showToast("Books added directly to inventory!"); resetMatrix("adm"); document.getElementById("adm-remarks").value = ""; loadDashboard(); } else showToast(r?.error || "Failed.");
     }
     async function handleAdminBbtAdd(e) {
       e.preventDefault();
@@ -1856,7 +1853,6 @@
       if (decision === "DECLINE") return openRecheckModal("Decline Pool Return", "Reason:", async reason => { const r = await apiCall("SUPER_ADMIN_REVIEW_ADMIN_RETURN", { transactionId, decision, reason }); if (r?.success) { showToast("Declined."); loadDashboard(); } });
       const r = await apiCall("SUPER_ADMIN_REVIEW_ADMIN_RETURN", { transactionId, decision }); if (r?.success) { showToast("Pool Return Confirmed!"); loadDashboard(); }
     }
-    async function resolveDispute(transactionId, decision) { const r = await apiCall("ADMIN_RESOLVE_DISPUTED_ISSUANCE", { transactionId, newQuantity: safeNum(document.getElementById(`dq-${transactionId}`)?.value), decision }); if (r?.success) { showToast("Updated!"); loadDashboard(); } }
     async function reviewPledge(pledgeId, decision) { const r = await apiCall("ADMIN_REVIEW_PLEDGE_EDIT", { pledgeId, decision }); if (r?.success) { showToast("Updated!"); loadDashboard(); } }
     async function handlePledgeSubmit(e) { e.preventDefault(); const r = await apiCall("SUBMIT_OR_UPDATE_PLEDGE", { bgCount: document.getElementById("plg-count").value, note: document.getElementById("plg-note").value }); if (r?.success) { showToast("Pledge locked!"); loadDashboard(); } else showToast(r?.error || "Failed."); }
     function handleRequestPledgeEdit() { openRecheckModal("Request Pledge Unlock", "Reason:", async reason => { const r = await apiCall("REQUEST_PLEDGE_EDIT", { reason }); if (r?.success) { showToast("Request sent!"); loadDashboard(); } }); }
