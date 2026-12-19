@@ -63,7 +63,6 @@
          data-auto_prompt="false">
       </div>
       <div class="g_id_signin flex justify-center" data-type="standard" data-shape="rectangular" data-theme="filled_blue" data-size="large"></div>
-      
       <p id="login-status" class="text-xs text-amber-400 mt-6 hidden animate-pulse">Authenticating with Marathon Database...</p>
     </div>
   </div>
@@ -153,6 +152,12 @@
           </button>
         </div>
 
+        <!-- NEW: Add / View Outreach Contacts Button (Keeps Bottom Bar Clean) -->
+        <button type="button" onclick="openContactsView()" class="w-full bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 font-extrabold py-2.5 px-4 rounded-2xl text-xs shadow flex items-center justify-between">
+          <span class="flex items-center space-x-2"><span>📇</span><span>Add New Contact / Outreach Directory</span></span>
+          <span id="home-contacts-badge" class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full text-[10px] font-bold">0 →</span>
+        </button>
+
         <div id="home-pending-report-banner" class="hidden bg-amber-950/60 border border-amber-500/40 px-4 py-3 rounded-2xl flex justify-between items-center text-xs">
           <div>
             <p class="font-extrabold text-amber-300">⏳ Report Pending Verification</p>
@@ -169,10 +174,11 @@
               <span id="stat-total-points" class="text-3xl font-black text-white">0.0</span>
               <span class="text-xs text-purple-300">pts</span>
             </div>
-            <div class="mt-2 pt-2 border-t border-purple-500/20 text-[9px] text-slate-300 flex justify-between">
+            <div class="mt-2 pt-2 border-t border-purple-500/20 text-[9px] text-slate-300 flex flex-wrap gap-x-2">
               <span>Bk:<b id="stat-book-points" class="text-white">0</b></span>
               <span>Sp:<b id="stat-spon-points" class="text-white">0</b></span>
               <span>Ex:<b id="stat-extra-points" class="text-emerald-300">0</b></span>
+              <span id="stat-shortfall-pts-wrap" class="hidden text-rose-400">Ded:<b id="stat-shortfall-points">0</b></span>
             </div>
           </div>
           <div onclick="openSponsorshipView()" class="bg-gradient-to-br from-blue-900/50 to-slate-900 hover:border-blue-400 p-4 rounded-2xl border border-blue-500/40 cursor-pointer transition">
@@ -181,9 +187,10 @@
               <span class="text-[10px] text-sky-300 font-bold">View →</span>
             </div>
             <span id="stat-spon-verified" class="text-2xl font-black text-white block mt-1">₹0</span>
-            <div class="mt-2 pt-2 border-t border-blue-500/20 text-[10px] text-slate-300 flex justify-between">
-              <span>Pend: <b id="stat-spon-pending" class="text-amber-300">₹0</b></span>
-              <span>Donors: <b id="stat-spon-count" class="text-white">0</b></span>
+            <div class="mt-2 pt-2 border-t border-blue-500/20 text-[9px] text-slate-300 flex justify-between">
+              <span>💵<b id="stat-spon-cash" class="text-emerald-300">₹0</b></span>
+              <span>📱<b id="stat-spon-online" class="text-sky-300">₹0</b></span>
+              <span>Pend:<b id="stat-spon-pending" class="text-amber-300">₹0</b></span>
             </div>
           </div>
         </div>
@@ -213,6 +220,10 @@
           <div id="stat-extra-laxmi-banner" class="hidden bg-emerald-950/50 border border-emerald-500/40 px-3 py-2 rounded-xl flex justify-between items-center text-[11px]">
             <span class="text-emerald-300 font-bold">✨ Locked Extra Laxmi: <b id="stat-extra-laxmi-amt" class="text-white">₹0</b></span>
             <span id="stat-extra-laxmi-pts" class="font-black text-purple-300">+0.0 pts</span>
+          </div>
+          <div id="stat-shortfall-banner" class="hidden bg-rose-950/60 border border-rose-500/40 px-3 py-2 rounded-xl flex justify-between items-center text-[11px]">
+            <span class="text-rose-300 font-bold">⚠️ Distributed Shortfall: <b id="stat-shortfall-amt" class="text-white">₹0</b></span>
+            <span id="stat-shortfall-ded" class="font-black text-rose-300">-0.0 pts</span>
           </div>
         </div>
 
@@ -248,6 +259,18 @@
           <div class="bg-slate-900 p-2.5 rounded-xl border border-emerald-500/30"><span class="text-[9px] text-slate-400 block uppercase">Books</span><b id="hist-tot-books" class="text-sm text-emerald-400">0</b></div>
           <div class="bg-slate-900 p-2.5 rounded-xl border border-amber-500/30"><span class="text-[9px] text-slate-400 block uppercase">Laxmi</span><b id="hist-tot-laxmi" class="text-sm text-amber-400">₹0</b></div>
           <div class="bg-slate-900 p-2.5 rounded-xl border border-blue-500/30"><span class="text-[9px] text-slate-400 block uppercase">Spon</span><b id="hist-tot-spon" class="text-sm text-blue-400">₹0</b></div>
+        </div>
+
+        <!-- Per-Distributor Cash vs Online Financial Strip -->
+        <div class="grid grid-cols-2 gap-2 text-[10px]">
+          <div class="bg-slate-900 p-2.5 rounded-xl border border-amber-500/20">
+            <span class="text-amber-400 font-bold uppercase block mb-1">📚 Book Laxmi Split</span>
+            <div class="flex justify-between text-slate-300"><span>💵 Cash: <b id="hist-bx-cash" class="text-emerald-400">₹0</b></span><span>📱 Online: <b id="hist-bx-online" class="text-sky-400">₹0</b></span></div>
+          </div>
+          <div class="bg-slate-900 p-2.5 rounded-xl border border-blue-500/20">
+            <span class="text-blue-400 font-bold uppercase block mb-1">🤝 Sponsorship Split</span>
+            <div class="flex justify-between text-slate-300"><span>💵 Cash: <b id="hist-sp-cash" class="text-emerald-400">₹0</b></span><span>📱 Online: <b id="hist-sp-online" class="text-sky-400">₹0</b></span></div>
+          </div>
         </div>
 
         <div class="bg-slate-900 rounded-2xl border border-emerald-500/30 overflow-hidden shadow-lg">
@@ -385,14 +408,26 @@
       </section>
 
       <!-- ========================================== -->
-      <!-- VIEW 4: RANKINGS (RED->GREEN + 3-SEG BAR)  -->
+      <!-- VIEW 4: RANKINGS (LOCATIONS + INDIVIDUALS) -->
       <!-- ========================================== -->
       <section id="view-leaderboard" class="app-view hidden space-y-4">
+        <!-- NEW: Top Locations Ranking Card -->
+        <div class="bg-slate-900 p-4 rounded-2xl border border-sky-500/40 space-y-3">
+          <div class="flex justify-between items-center">
+            <div>
+              <h3 class="text-sm font-extrabold text-sky-400">📍 Top Locations Ranking</h3>
+              <p class="text-[10px] text-slate-400">Ranked by Total Contribution (Actual + Sponsorship + Extra)</p>
+            </div>
+          </div>
+          <div id="location-rankings-list" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- Individual Distributors Ranking Card -->
         <div class="bg-slate-900 p-5 rounded-2xl border border-amber-500/30 space-y-4">
           <div class="flex justify-between items-center">
             <div>
-              <h3 class="text-base font-extrabold text-amber-400">🏆 Marathon Rankings</h3>
-              <p class="text-xs text-slate-400"><span id="lb-total-count">0</span> active distributors • Red → Green by Pledge %</p>
+              <h3 class="text-base font-extrabold text-amber-400">🏆 Distributor Rankings</h3>
+              <p class="text-xs text-slate-400"><span id="lb-total-count">0</span> active • Red → Green by Pledge %</p>
             </div>
             <select id="lb-sort" onchange="renderLeaderboard()" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-amber-300 outline-none">
               <option value="score">By Points</option><option value="books">By Books</option><option value="laxmi">By Lakshmi</option><option value="pledge">By Pledge %</option>
@@ -528,7 +563,50 @@
       </section>
 
       <!-- ========================================== -->
-      <!-- VIEW 8: CHAT & VIDEO BROADCASTS            -->
+      <!-- VIEW 8: OUTREACH CONTACTS (ADD + DIRECTORY)-->
+      <!-- ========================================== -->
+      <section id="view-contacts" class="app-view hidden space-y-4">
+        <div class="flex justify-between items-center">
+          <div>
+            <h3 class="text-base font-extrabold text-emerald-400">📇 Outreach Contacts</h3>
+            <p id="cnt-view-sub" class="text-[11px] text-slate-400">Save new people met during book distribution</p>
+          </div>
+          <button type="button" onclick="closeContactsView()" class="bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 px-3 py-1.5 rounded-xl">← Back</button>
+        </div>
+
+        <!-- Add New Contact Form -->
+        <div class="bg-slate-900 p-4 rounded-2xl border border-emerald-500/40 space-y-3">
+          <h4 class="text-xs font-extrabold uppercase text-emerald-400">+ Add New Contact</h4>
+          <form onsubmit="handleAddContact(event)" class="space-y-2.5">
+            <input type="text" id="cnt-name" placeholder="Full Name *" required class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white outline-none focus:border-emerald-500">
+            <input type="tel" id="cnt-phone" placeholder="10-Digit Contact Number *" maxlength="10" required class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white outline-none focus:border-emerald-500">
+            <label class="flex items-center space-x-2 text-xs text-slate-300 cursor-pointer bg-slate-950 px-3 py-2 rounded-xl border border-slate-800">
+              <input type="checkbox" id="cnt-same-wa" checked onchange="toggleWaInput()" class="rounded">
+              <span>Same as WhatsApp Number</span>
+            </label>
+            <div id="cnt-wa-wrap" class="hidden">
+              <input type="tel" id="cnt-wa" placeholder="10-Digit WhatsApp Number" maxlength="10" class="w-full bg-slate-950 border border-emerald-500/40 rounded-xl p-2.5 text-xs text-white outline-none">
+            </div>
+            <div id="cnt-loc-wrap" class="hidden">
+              <select id="cnt-loc" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-amber-300 font-bold outline-none"></select>
+            </div>
+            <input type="text" id="cnt-remark" placeholder="Remark (e.g., Interested in Sunday Feast / Gita study)" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white outline-none">
+            <button type="submit" id="cnt-submit-btn" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs">Save Contact</button>
+          </form>
+        </div>
+
+        <!-- Searchable Contacts List -->
+        <div class="space-y-2.5">
+          <div class="flex justify-between items-center">
+            <h4 class="text-xs font-extrabold uppercase text-slate-300">Saved Contacts (<span id="cnt-total-count">0</span>)</h4>
+          </div>
+          <input type="text" id="cnt-search" oninput="renderContactsDirectory()" placeholder="🔍 Search name, phone, location, collector or remark..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+          <div id="cnt-list" class="space-y-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW 9: CHAT & VIDEO BROADCASTS            -->
       <!-- ========================================== -->
       <section id="view-chat" class="app-view hidden space-y-4">
         <div class="grid grid-cols-2 gap-2 bg-slate-900 p-1.5 rounded-2xl border border-slate-800">
@@ -562,7 +640,7 @@
       </section>
 
       <!-- ========================================== -->
-      <!-- VIEW 9: ADMIN / MANAGER / SUPER ADMIN HUB  -->
+      <!-- VIEW 10: ADMIN / MANAGER / SUPER ADMIN HUB -->
       <!-- ========================================== -->
       <section id="view-admin" class="app-view hidden space-y-4">
 
@@ -579,6 +657,37 @@
 
           <!-- CENTRAL OVERVIEW (Super_Admin & Manager) -->
           <div id="central-home-block" class="hidden space-y-4">
+            <button type="button" onclick="openContactsView()" class="w-full bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 font-extrabold py-2.5 px-4 rounded-2xl text-xs shadow flex items-center justify-between">
+              <span class="flex items-center space-x-2"><span>📇</span><span>Outreach Contacts Directory (All Locations)</span></span>
+              <span id="central-contacts-badge" class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full text-[10px] font-bold">0 →</span>
+            </button>
+
+            <!-- NEW: Central Cash vs Online Financial Overview -->
+            <div class="bg-slate-900 p-4 rounded-2xl border border-amber-500/30 space-y-3">
+              <h3 class="text-xs font-extrabold uppercase text-amber-400">💰 Central Financial Overview (Verified)</h3>
+              <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1.5">
+                <div class="flex justify-between items-center text-[11px]">
+                  <span class="font-bold text-amber-300">📚 Book Distribution Laxmi</span>
+                  <span class="font-black text-white">Depot: <b id="sa-fin-bx-depot">₹0</b></span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+                  <div class="bg-slate-900 p-1.5 rounded-lg"><span class="text-slate-400 block">💵 Cash</span><b id="sa-fin-bx-cash" class="text-emerald-400">₹0</b></div>
+                  <div class="bg-slate-900 p-1.5 rounded-lg"><span class="text-slate-400 block">📱 Online</span><b id="sa-fin-bx-online" class="text-sky-400">₹0</b></div>
+                  <div class="bg-slate-900 p-1.5 rounded-lg"><span class="text-slate-400 block">🧾 Expense</span><b id="sa-fin-bx-exp" class="text-rose-400">₹0</b></div>
+                </div>
+              </div>
+              <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1.5">
+                <div class="flex justify-between items-center text-[11px]">
+                  <span class="font-bold text-blue-300">🤝 Sponsorship Laxmi</span>
+                  <span class="font-black text-white">Total: <b id="sa-fin-sp-total">₹0</b></span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 text-center text-[10px]">
+                  <div class="bg-slate-900 p-1.5 rounded-lg"><span class="text-slate-400 block">💵 Cash / Offline</span><b id="sa-fin-sp-cash" class="text-emerald-400">₹0</b></div>
+                  <div class="bg-slate-900 p-1.5 rounded-lg"><span class="text-slate-400 block">📱 Online / UPI</span><b id="sa-fin-sp-online" class="text-sky-400">₹0</b></div>
+                </div>
+              </div>
+            </div>
+
             <div class="bg-gradient-to-br from-sky-900/40 to-slate-900 p-4 rounded-2xl border border-sky-500/40 space-y-3">
               <h3 class="text-xs font-extrabold uppercase text-sky-400">🏛️ Central BBT Inventory Summary</h3>
               <div class="grid grid-cols-3 gap-2 text-center">
@@ -591,13 +700,13 @@
 
             <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden">
               <div class="p-3.5 border-b border-slate-800">
-                <h4 class="text-xs font-extrabold uppercase text-amber-400">📍 Location-Wise Reconciliation</h4>
+                <h4 class="text-xs font-extrabold uppercase text-amber-400">📍 Location-Wise Reconciliation & Cash/Online</h4>
                 <p class="text-[10px] text-slate-400">Tap any Location for its Book-Wise Table & Distributors →</p>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-[11px]">
                   <thead class="bg-slate-950 text-[9px] uppercase text-slate-400 border-b border-slate-800">
-                    <tr><th class="p-2.5">Location</th><th class="p-2.5 text-right">Ass.</th><th class="p-2.5 text-right">Dist.</th><th class="p-2.5 text-right">Ret.</th><th class="p-2.5 text-right">In Hand</th></tr>
+                    <tr><th class="p-2.5">Location & Collections</th><th class="p-2 text-right">Ass.</th><th class="p-2 text-right">Dist.</th><th class="p-2 text-right">Ret.</th><th class="p-2 text-right">Hand</th></tr>
                   </thead>
                   <tbody id="sa-location-table-body" class="divide-y divide-slate-800"></tbody>
                 </table>
@@ -632,7 +741,7 @@
                 <div class="overflow-x-auto">
                   <table class="w-full text-left border-collapse text-[11px]">
                     <thead class="bg-slate-950 text-[9px] uppercase text-slate-400 border-b border-slate-800">
-                      <tr><th class="p-2">Distributor</th><th class="p-2 text-right">Ass.</th><th class="p-2 text-right">Dist.</th><th class="p-2 text-right">Ret.</th><th class="p-2 text-right">In Hand</th></tr>
+                      <tr><th class="p-2">Distributor & Cash/Online</th><th class="p-2 text-right">Ass.</th><th class="p-2 text-right">Dist.</th><th class="p-2 text-right">Ret.</th><th class="p-2 text-right">Hand</th></tr>
                     </thead>
                     <tbody id="central-drilldown-body" class="divide-y divide-slate-800"></tbody>
                   </table>
@@ -641,13 +750,41 @@
             </div>
           </div>
 
-          <!-- LOCATION ADMIN OVERVIEW (INCLUDES LOCATION BOOK-WISE TABLE) -->
+          <!-- LOCATION ADMIN OVERVIEW -->
           <div id="location-admin-home-block" class="hidden space-y-4">
-            <div class="bg-gradient-to-br from-emerald-900/30 to-slate-900 p-4 rounded-2xl border border-emerald-500/40 space-y-3">
-              <div class="flex justify-between items-center">
-                <h3 id="la-loc-title" class="text-xs font-extrabold uppercase text-emerald-400">🏛️ Location Stock Summary</h3>
-                <button type="button" onclick="openSponsorshipView()" class="bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/40 text-blue-300 text-[10px] font-bold px-2.5 py-1 rounded-lg">🤝 Location Sponsors →</button>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="openSponsorshipView()" class="bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/40 text-blue-300 text-xs font-bold py-2.5 px-3 rounded-xl">🤝 Location Sponsors →</button>
+              <button type="button" onclick="openContactsView()" class="bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold py-2.5 px-3 rounded-xl">📇 Location Contacts →</button>
+            </div>
+
+            <!-- NEW: Location Financial Overview (Cash vs Online) -->
+            <div class="bg-slate-900 p-4 rounded-2xl border border-amber-500/30 space-y-3">
+              <h3 class="text-xs font-extrabold uppercase text-amber-400">💰 Location Financial Overview (Verified)</h3>
+              <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1.5">
+                <div class="flex justify-between items-center text-[11px]">
+                  <span class="font-bold text-amber-300">📚 Book Distribution Laxmi</span>
+                  <span class="font-black text-white">Depot: <b id="la-fin-bx-depot">₹0</b></span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+                  <div class="bg-slate-900 p-1.5 rounded-lg"><span class="text-slate-400 block">💵 Cash</span><b id="la-fin-bx-cash" class="text-emerald-400">₹0</b></div>
+                  <div class="bg-slate-900 p-1.5 rounded-lg"><span class="text-slate-400 block">📱 Online</span><b id="la-fin-bx-online" class="text-sky-400">₹0</b></div>
+                  <div class="bg-slate-900 p-1.5 rounded-lg"><span class="text-slate-400 block">🧾 Expense</span><b id="la-fin-bx-exp" class="text-rose-400">₹0</b></div>
+                </div>
               </div>
+              <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1.5">
+                <div class="flex justify-between items-center text-[11px]">
+                  <span class="font-bold text-blue-300">🤝 Sponsorship Laxmi</span>
+                  <span class="font-black text-white">Total: <b id="la-fin-sp-total">₹0</b></span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 text-center text-[10px]">
+                  <div class="bg-slate-900 p-1.5 rounded-lg"><span class="text-slate-400 block">💵 Cash / Offline</span><b id="la-fin-sp-cash" class="text-emerald-400">₹0</b></div>
+                  <div class="bg-slate-900 p-1.5 rounded-lg"><span class="text-slate-400 block">📱 Online / UPI</span><b id="la-fin-sp-online" class="text-sky-400">₹0</b></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-gradient-to-br from-emerald-900/30 to-slate-900 p-4 rounded-2xl border border-emerald-500/40 space-y-3">
+              <h3 id="la-loc-title" class="text-xs font-extrabold uppercase text-emerald-400">🏛️ Location Stock Summary</h3>
               <div class="grid grid-cols-4 gap-1.5 text-center">
                 <div class="bg-slate-950 p-2 rounded-xl border border-slate-800"><span class="text-[8px] text-slate-400 block uppercase">Received</span><b id="la-rec" class="text-base text-white">0</b></div>
                 <div class="bg-slate-950 p-2 rounded-xl border border-slate-800"><span class="text-[8px] text-slate-400 block uppercase">To Devotees</span><b id="la-ass" class="text-base text-amber-400">0</b></div>
@@ -665,14 +802,7 @@
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-[11px]">
                   <thead class="bg-slate-950 text-[9px] uppercase text-slate-400 border-b border-slate-800">
-                    <tr>
-                      <th class="p-2.5">Book Name</th>
-                      <th class="p-2 text-right">Rec.</th>
-                      <th class="p-2 text-right">Ass.</th>
-                      <th class="p-2 text-right">Dist.</th>
-                      <th class="p-2 text-right">Ret.</th>
-                      <th class="p-2 text-right">Pool</th>
-                    </tr>
+                    <tr><th class="p-2.5">Book Name</th><th class="p-2 text-right">Rec.</th><th class="p-2 text-right">Ass.</th><th class="p-2 text-right">Dist.</th><th class="p-2 text-right">Ret.</th><th class="p-2 text-right">Pool</th></tr>
                   </thead>
                   <tbody id="la-book-table-body" class="divide-y divide-slate-800"></tbody>
                 </table>
@@ -687,7 +817,7 @@
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-[11px]">
                   <thead class="bg-slate-950 text-[9px] uppercase text-slate-400 border-b border-slate-800">
-                    <tr><th class="p-2.5">Name</th><th class="p-2.5 text-right">Ass.</th><th class="p-2.5 text-right">Dist.</th><th class="p-2.5 text-right">Ret.</th><th class="p-2.5 text-right">In Hand</th></tr>
+                    <tr><th class="p-2.5">Name & Cash/Online</th><th class="p-2 text-right">Ass.</th><th class="p-2 text-right">Dist.</th><th class="p-2 text-right">Ret.</th><th class="p-2 text-right">Hand</th></tr>
                   </thead>
                   <tbody id="la-devotee-table-body" class="divide-y divide-slate-800"></tbody>
                 </table>
@@ -698,48 +828,25 @@
 
         <!-- SUB-TAB 2: BIFURCATED VERIFICATION QUEUES -->
         <div id="admin-panel-queues" class="hidden space-y-4 text-xs">
-          <!-- SECTION 1: USER & PLEDGE ADMINISTRATION (Super_Admin & Location_Admin ONLY) -->
           <div id="queue-sec-1-users" class="bg-slate-900 p-4 rounded-2xl border border-amber-500/40 space-y-4">
             <h3 class="text-xs font-extrabold uppercase text-amber-400">Section 1: User & Pledge Administration</h3>
-            <div>
-              <h4 class="font-bold text-amber-300 mb-2">👤 Pending New User Approvals</h4>
-              <div id="q-users" class="space-y-2 text-slate-400">None</div>
-            </div>
-            <div class="pt-3 border-t border-slate-800">
-              <h4 class="font-bold text-amber-300 mb-2">🙏 Pending Pledge Edit Requests</h4>
-              <div id="q-pledges" class="space-y-2 text-slate-400">None</div>
-            </div>
-            <div id="q-incomplete-wrap" class="hidden pt-3 border-t border-slate-800">
-              <h4 class="font-bold text-slate-400 mb-1.5">⏳ Incomplete Google Sign-Ins (Profile Not Submitted Yet)</h4>
-              <div id="q-incomplete" class="space-y-1.5 text-slate-500">None</div>
-            </div>
+            <div><h4 class="font-bold text-amber-300 mb-2">👤 Pending New User Approvals</h4><div id="q-users" class="space-y-2 text-slate-400">None</div></div>
+            <div class="pt-3 border-t border-slate-800"><h4 class="font-bold text-amber-300 mb-2">🙏 Pending Pledge Edit Requests</h4><div id="q-pledges" class="space-y-2 text-slate-400">None</div></div>
+            <div id="q-incomplete-wrap" class="hidden pt-3 border-t border-slate-800"><h4 class="font-bold text-slate-400 mb-1.5">⏳ Incomplete Google Sign-Ins (Profile Not Submitted Yet)</h4><div id="q-incomplete" class="space-y-1.5 text-slate-500">None</div></div>
           </div>
 
-          <!-- SECTION 2: REPORTS & BOOK RETURNS (Manager & Location_Admin ONLY; Hidden from Super_Admin) -->
           <div id="queue-sec-2-ops" class="bg-slate-900 p-4 rounded-2xl border border-purple-500/40 space-y-4">
             <h3 class="text-xs font-extrabold uppercase text-purple-400">Section 2: Reports, Payments & Book Returns</h3>
-            <div>
-              <h4 class="font-bold text-purple-300 mb-2">📊 Unified Daily Reports (Books + Laxmi + Sponsorships)</h4>
-              <div id="q-unified-reports" class="space-y-3 text-slate-400">None</div>
-            </div>
-            <div class="pt-3 border-t border-slate-800">
-              <h4 class="font-bold text-emerald-400 mb-2">📦 Pending Devotee Book Returns</h4>
-              <div id="q-returns" class="space-y-2 text-slate-400">None</div>
-            </div>
-            <div id="q-loc-returns-wrap" class="hidden pt-3 border-t border-slate-800">
-              <h4 class="font-bold text-sky-400 mb-2">🏛️ Pending Location Pool Returns (Central BBT)</h4>
-              <div id="q-loc-returns" class="space-y-2 text-slate-400">None</div>
-            </div>
+            <div><h4 class="font-bold text-purple-300 mb-2">📊 Unified Daily Reports (Books + Laxmi + Sponsorships)</h4><div id="q-unified-reports" class="space-y-3 text-slate-400">None</div></div>
+            <div class="pt-3 border-t border-slate-800"><h4 class="font-bold text-emerald-400 mb-2">📦 Pending Devotee Book Returns</h4><div id="q-returns" class="space-y-2 text-slate-400">None</div></div>
+            <div id="q-loc-returns-wrap" class="hidden pt-3 border-t border-slate-800"><h4 class="font-bold text-sky-400 mb-2">🏛️ Pending Location Pool Returns (Central BBT)</h4><div id="q-loc-returns" class="space-y-2 text-slate-400">None</div></div>
           </div>
         </div>
 
-        <!-- SUB-TAB 3: ASSIGN BOOKS (AUTO-ACCEPTED IMMEDIATELY) -->
+        <!-- SUB-TAB 3: ASSIGN BOOKS -->
         <div id="admin-panel-issue" class="hidden bg-slate-900 p-5 rounded-2xl border border-amber-500/40 space-y-4">
           <div class="flex justify-between items-center">
-            <div>
-              <h3 class="text-sm font-extrabold text-amber-400">⚡ Assign Books</h3>
-              <p class="text-[10px] text-slate-400">Assigned books are added directly to the recipient's inventory</p>
-            </div>
+            <div><h3 class="text-sm font-extrabold text-amber-400">⚡ Assign Books</h3><p class="text-[10px] text-slate-400">Assigned books are added directly to the recipient's inventory</p></div>
             <button type="button" onclick="resetMatrix('adm')" class="text-[11px] text-slate-400 underline">Reset</button>
           </div>
           <div id="super-issue-mode-wrap" class="hidden bg-slate-950 p-3 rounded-xl border border-sky-500/30">
@@ -809,7 +916,7 @@
       </div>
     </nav>
 
-    <!-- BOTTOM NAV: SUPER ADMIN & MANAGER (5 TABS — INCLUDES SPONSORSHIPS) -->
+    <!-- BOTTOM NAV: SUPER ADMIN & MANAGER (5 TABS) -->
     <nav id="bottom-nav-central" class="hidden fixed bottom-0 w-full bg-slate-900/95 backdrop-blur border-t border-slate-800 py-2 px-2 z-40">
       <div class="grid grid-cols-5 max-w-lg mx-auto gap-1">
         <button type="button" id="bnav-central-home" onclick="nav('admin', this)" class="nav-btn flex flex-col items-center py-1 text-amber-400"><span class="text-lg">⚡</span><span class="text-[10px] font-bold">Control</span></button>
@@ -823,10 +930,11 @@
 
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyNn-YSQpwnuqqvl1jqgOLbfSSWm2JmQm1GtuGLEkUINnO30wDX9I4rP9ziVU0nahGQcQ/exec"
-    const SESSION_KEY = "marathon_session_v10_1";
+    const SESSION_KEY = "marathon_session_v15";
     const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000;
 
-    let activeSession = null, dashData = null, currentView = "dashboard", historyReturnView = "dashboard", sponReturnView = "dashboard", currentMediaSubTab = "messages";
+    let activeSession = null, dashData = null, currentView = "dashboard";
+    let historyReturnView = "dashboard", sponReturnView = "dashboard", contactsReturnView = "dashboard", currentMediaSubTab = "messages";
     let historyTargetDevoteeId = "", currentExpectedLaxmi = 0, sponBlockCounter = 0;
     let pendingRecheckCb = null, smartPingTimer = null, lastPingDataVersion = -1, lastPingMsgId = "", isPingInFlight = false;
 
@@ -835,14 +943,12 @@
     const avatarImg = (u, n, sz = "w-7 h-7") => `<img referrerpolicy="no-referrer" src="${avatarSrc(u, n)}" onerror="this.src='${avatarSrc('', n)}'" class="${sz} rounded-full object-cover border border-slate-700 shrink-0" alt="">`;
     const todayIso = () => new Date().toISOString().split("T")[0];
 
-    // Smooth Red (0%) -> Amber (50%) -> Emerald Green (100%+) card styling
     function pledgeCardStyle(pctTotal) {
       const clamped = Math.max(0, Math.min(100, safeNum(pctTotal)));
       const hue = Math.round((clamped / 100) * 142);
       return `background-color: hsla(${hue}, 68%, 17%, 0.55); border-color: hsla(${hue}, 78%, 48%, 0.55);`;
     }
 
-    // 3-Segment Progress Bar (Emerald = Actual BG, Sky = Sponsorship, Amber = Extra Laxmi) + % Breakdown
     function renderThreeSegmentBar(pctActual, pctSponsored, pctExtra, pctTotal) {
       const a = Math.max(0, safeNum(pctActual)), s = Math.max(0, safeNum(pctSponsored)), ex = Math.max(0, safeNum(pctExtra)), tot = Math.max(0, safeNum(pctTotal));
       const scale = tot > 100 ? (100 / tot) : 1;
@@ -920,9 +1026,7 @@
       if (!blocks.length) return;
       const lastBlock = blocks[blocks.length - 1];
       if (inputEl.closest(".spon-block") !== lastBlock) return;
-      const hasName = lastBlock.querySelector(".sp-name").value.trim().length > 0;
-      const hasAmt = safeNum(lastBlock.querySelector(".sp-amt").value) > 0;
-      if (hasName || hasAmt) appendSponsorshipBlock();
+      if (lastBlock.querySelector(".sp-name").value.trim().length > 0 || safeNum(lastBlock.querySelector(".sp-amt").value) > 0) appendSponsorshipBlock();
     }
 
     async function handleCredentialResponse(resp) {
@@ -992,6 +1096,7 @@
         document.getElementById("central-home-block").classList.remove("hidden");
         document.getElementById("super-issue-mode-wrap").classList.remove("hidden");
         document.getElementById("vid-target-loc-wrap").classList.remove("hidden");
+        document.getElementById("cnt-loc-wrap").classList.remove("hidden");
         document.getElementById("my-pledge-card").classList.add("hidden");
         document.getElementById("spon-back-btn").classList.add("hidden");
 
@@ -1075,12 +1180,15 @@
     }
     function closeQrModal() { document.getElementById("qr-modal").classList.add("hidden"); }
 
+    // =========================================================
+    // SPONSORSHIP & OUTREACH CONTACTS VIEWS
+    // =========================================================
+
     function openSponsorshipView() {
       if (currentView !== "sponsorships") sponReturnView = currentView;
       nav("sponsorships");
       renderSponsorshipDirectory();
     }
-
     function closeSponsorshipView() {
       if (sponReturnView === "admin") nav("admin");
       else nav("dashboard", document.getElementById("bnav-home"));
@@ -1088,8 +1196,7 @@
 
     function renderSponsorshipDirectory() {
       const role = activeSession.user.role;
-      const sub = document.getElementById("spon-view-sub");
-      sub.innerText = (role === "Super_Admin" || role === "Manager") ? "All sponsorships across all locations"
+      document.getElementById("spon-view-sub").innerText = (role === "Super_Admin" || role === "Manager") ? "All sponsorships across all locations"
         : (role === "Location_Admin" ? `All sponsorships in ${activeSession.user.baseLocation}` : "Sponsors connected by you");
 
       const q = (document.getElementById("spon-dir-search").value || "").toLowerCase();
@@ -1119,15 +1226,96 @@
             </div>
             ${s.donorRemark ? `<p class="text-[11px] text-amber-200 bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800">💬 ${s.donorRemark}</p>` : ""}
             <div class="flex justify-between items-center pt-1.5 border-t border-slate-800/80 text-[10px]">
-              <div class="flex items-center space-x-1.5">
-                ${avatarImg(s.devoteePicture, s.devoteeName, "w-5 h-5")}
-                <span class="text-slate-300 font-semibold">By: <b class="text-white">${s.devoteeName}</b> (${s.location})</span>
-              </div>
+              <div class="flex items-center space-x-1.5">${avatarImg(s.devoteePicture, s.devoteeName, "w-5 h-5")}<span class="text-slate-300 font-semibold">By: <b class="text-white">${s.devoteeName}</b> (${s.location})</span></div>
               ${s.proofUrl ? `<a href="${s.proofUrl}" target="_blank" class="text-sky-400 underline font-bold">📸 Proof ↗</a>` : `<span class="text-slate-600">No proof</span>`}
             </div>
           </div>`;
       }).join("") : `<p class="text-center text-slate-500 py-8">No sponsorship records found.</p>`;
     }
+
+    function openContactsView() {
+      if (currentView !== "contacts") contactsReturnView = currentView;
+      nav("contacts");
+      renderContactsDirectory();
+    }
+    function closeContactsView() {
+      if (contactsReturnView === "admin") nav("admin", document.getElementById("bnav-central-home"));
+      else nav("dashboard", document.getElementById("bnav-home"));
+    }
+    function toggleWaInput() {
+      const same = document.getElementById("cnt-same-wa").checked;
+      document.getElementById("cnt-wa-wrap").classList.toggle("hidden", same);
+    }
+
+    async function handleAddContact(e) {
+      e.preventDefault();
+      const btn = document.getElementById("cnt-submit-btn"); btn.disabled = true; showToast("Saving contact...");
+      const sameWa = document.getElementById("cnt-same-wa").checked;
+      const r = await apiCall("ADD_OUTREACH_CONTACT", {
+        fullName: document.getElementById("cnt-name").value.trim(),
+        contactNumber: document.getElementById("cnt-phone").value.trim(),
+        sameAsWhatsApp: sameWa,
+        whatsappNumber: sameWa ? document.getElementById("cnt-phone").value.trim() : document.getElementById("cnt-wa").value.trim(),
+        remark: document.getElementById("cnt-remark").value.trim(),
+        location: document.getElementById("cnt-loc").value || activeSession.user.baseLocation || ""
+      });
+      btn.disabled = false;
+      if (r?.success) {
+        showToast("Contact saved!");
+        e.target.reset();
+        document.getElementById("cnt-same-wa").checked = true;
+        toggleWaInput();
+        loadDashboard();
+      } else showToast(r?.error || "Failed to save contact.");
+    }
+
+    function renderContactsDirectory() {
+      const role = activeSession.user.role;
+      document.getElementById("cnt-view-sub").innerText = (role === "Super_Admin" || role === "Manager") ? "All outreach contacts across all locations"
+        : (role === "Location_Admin" ? `All outreach contacts in ${activeSession.user.baseLocation}` : "Contacts you have saved");
+
+      const all = dashData?.outreachContacts || [];
+      const hBadge = document.getElementById("home-contacts-badge");
+      if (hBadge) hBadge.innerText = `${all.length} →`;
+      const cBadge = document.getElementById("central-contacts-badge");
+      if (cBadge) cBadge.innerText = `${all.length} →`;
+
+      const locSel = document.getElementById("cnt-loc");
+      if (locSel && (role === "Super_Admin" || role === "Manager") && dashData?.locations) {
+        const prev = locSel.value;
+        locSel.innerHTML = `<option value="Central">📍 Central</option>` + dashData.locations.map(l => `<option value="${l.name}">📍 ${l.name}</option>`).join("");
+        if (prev) locSel.value = prev;
+      }
+
+      const q = (document.getElementById("cnt-search").value || "").toLowerCase();
+      const filtered = all.filter(c =>
+        c.fullName.toLowerCase().includes(q) || c.contactNumber.includes(q) || (c.whatsappNumber || "").includes(q) ||
+        c.location.toLowerCase().includes(q) || c.collectedByName.toLowerCase().includes(q) || (c.remark || "").toLowerCase().includes(q)
+      );
+      document.getElementById("cnt-total-count").innerText = filtered.length;
+      document.getElementById("cnt-list").innerHTML = filtered.length ? filtered.map(c => `
+        <div class="bg-slate-900 p-3.5 rounded-2xl border border-slate-800 space-y-1.5">
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <p class="font-extrabold text-white text-sm">${c.fullName}</p>
+              <div class="flex flex-wrap gap-2 mt-0.5 text-[11px]">
+                <a href="tel:${c.contactNumber}" class="text-sky-400 font-bold">📞 ${c.contactNumber}</a>
+                ${c.whatsappNumber ? `<a href="https://wa.me/91${c.whatsappNumber}" target="_blank" class="text-emerald-400 font-bold">💬 WA: ${c.whatsappNumber}</a>` : ""}
+              </div>
+            </div>
+            <span class="text-[9px] bg-slate-800 text-sky-300 px-2 py-0.5 rounded-full font-bold shrink-0">${c.location}</span>
+          </div>
+          ${c.remark ? `<p class="text-[11px] text-amber-200 bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800">📝 ${c.remark}</p>` : ""}
+          <div class="flex justify-between items-center text-[10px] text-slate-400 pt-1 border-t border-slate-800/80">
+            <span>By: <b class="text-slate-200">${c.collectedByName}</b></span>
+            <span>🕒 ${c.timestamp}</span>
+          </div>
+        </div>`).join("") : `<p class="text-center text-slate-500 py-6">No contacts saved yet.</p>`;
+    }
+
+    // =========================================================
+    // SMART SYNC (CacheService + Visibility)
+    // =========================================================
 
     function initSmartVisibilitySync() {
       document.addEventListener("visibilitychange", () => {
@@ -1166,6 +1354,10 @@
       } finally { isPingInFlight = false; }
     }
 
+    // =========================================================
+    // DASHBOARD LOAD & RENDER
+    // =========================================================
+
     async function loadDashboard(showSyncToast = false) {
       if (showSyncToast) showToast("Syncing with database...");
       const res = await apiCall("GET_DASHBOARD");
@@ -1179,9 +1371,11 @@
       if (role !== "Distributor") renderAdminAndCentralHome();
 
       renderAllMatrices();
+      renderLocationRankings();
       renderLeaderboard();
       renderPledges();
       renderSponsorshipDirectory();
+      renderContactsDirectory();
       renderChatDropdownsAndMedia();
       renderAdminQueues();
       runSmartSyncPing();
@@ -1203,9 +1397,18 @@
       document.getElementById("stat-book-points").innerText = safeNum(sc.points.bookPoints).toFixed(1);
       document.getElementById("stat-spon-points").innerText = safeNum(sc.points.sponsorshipPoints).toFixed(1);
       document.getElementById("stat-extra-points").innerText = safeNum(sc.points.extraLaxmiPoints).toFixed(1);
+
+      const sfPts = safeNum(sc.points.shortfallPoints), sfAmt = safeNum(sc.shortfallAmount);
+      document.getElementById("stat-shortfall-pts-wrap").classList.toggle("hidden", sfPts <= 0);
+      document.getElementById("stat-shortfall-points").innerText = `-${sfPts.toFixed(1)}`;
+      document.getElementById("stat-shortfall-banner").classList.toggle("hidden", sfAmt <= 0);
+      document.getElementById("stat-shortfall-amt").innerText = `₹${sfAmt.toLocaleString()}`;
+      document.getElementById("stat-shortfall-ded").innerText = `-${sfPts.toFixed(2)} pts`;
+
       document.getElementById("stat-spon-verified").innerText = `₹${safeNum(sc.sponsorship.verifiedAmount).toLocaleString()}`;
+      document.getElementById("stat-spon-cash").innerText = `₹${safeNum(sc.sponsorship.verifiedCash).toLocaleString()}`;
+      document.getElementById("stat-spon-online").innerText = `₹${safeNum(sc.sponsorship.verifiedOnline).toLocaleString()}`;
       document.getElementById("stat-spon-pending").innerText = `₹${safeNum(sc.sponsorship.pendingAmount).toLocaleString()}`;
-      document.getElementById("stat-spon-count").innerText = safeNum(sc.sponsorship.count);
 
       document.getElementById("stat-laxmi-total").innerText = `₹${safeNum(sc.laxmi.verifiedTotalWithExpense).toLocaleString()}`;
       document.getElementById("stat-laxmi-depot").innerText = `₹${safeNum(sc.laxmi.verifiedDepot).toLocaleString()}`;
@@ -1243,6 +1446,15 @@
       const role = activeSession.user.role, isCentral = (role === "Super_Admin" || role === "Manager");
 
       if (isCentral && dashData.centralOverview) {
+        const fin = dashData.centralOverview.financialSummary || { bookLaxmi: {}, sponsorship: {} };
+        document.getElementById("sa-fin-bx-depot").innerText = `₹${safeNum(fin.bookLaxmi.depot).toLocaleString()}`;
+        document.getElementById("sa-fin-bx-cash").innerText = `₹${safeNum(fin.bookLaxmi.cash).toLocaleString()}`;
+        document.getElementById("sa-fin-bx-online").innerText = `₹${safeNum(fin.bookLaxmi.online).toLocaleString()}`;
+        document.getElementById("sa-fin-bx-exp").innerText = `₹${safeNum(fin.bookLaxmi.expense).toLocaleString()}`;
+        document.getElementById("sa-fin-sp-total").innerText = `₹${safeNum(fin.sponsorship.total).toLocaleString()}`;
+        document.getElementById("sa-fin-sp-cash").innerText = `₹${safeNum(fin.sponsorship.cash).toLocaleString()}`;
+        document.getElementById("sa-fin-sp-online").innerText = `₹${safeNum(fin.sponsorship.online).toLocaleString()}`;
+
         const s = dashData.centralOverview.centralBbtSummary;
         document.getElementById("sa-bbt-rec").innerText = s.totalBbtReceived;
         document.getElementById("sa-bbt-out").innerText = s.totalAssignedToLocs;
@@ -1254,20 +1466,34 @@
           </div>`).join("");
 
         document.getElementById("sa-location-table-body").innerHTML = (dashData.centralOverview.locationSummaryTable || []).map(l => {
-          const cat = l.assignedByCategory || {};
+          const bx = l.bookLaxmi || {}, sp = l.sponsorship || {};
           const adminsHtml = (l.admins || []).map(a => `<span class="inline-flex items-center space-x-1 bg-slate-950 px-1.5 py-0.5 rounded-full border border-slate-800 mr-1">${avatarImg(a.picture, a.name, "w-4 h-4")}<span class="text-[9px] text-slate-300">${a.name}</span></span>`).join("");
           return `
             <tr onclick="drillDownLocation('${l.locationName.replace(/'/g, "\\'")}')" class="hover:bg-slate-800/70 cursor-pointer">
-              <td class="p-2.5"><p class="font-extrabold text-white">${l.locationName} <span class="text-sky-400">→</span></p><div class="mt-1 flex flex-wrap gap-0.5">${adminsHtml || '<span class="text-[9px] text-slate-500">No admin</span>'}</div><p class="text-[9px] text-slate-400 mt-0.5">MB:${cat["Maha-Big"]||0} B:${cat["Big"]||0} M:${cat["Medium"]||0} S:${cat["Small"]||0}</p></td>
-              <td class="p-2.5 text-right font-bold text-amber-400">${l.assigned}</td>
-              <td class="p-2.5 text-right font-bold text-emerald-400">${l.distributed}</td>
-              <td class="p-2.5 text-right font-bold text-sky-400">${l.returned}</td>
-              <td class="p-2.5 text-right font-black text-white">${l.stillInHand}</td>
+              <td class="p-2.5">
+                <p class="font-extrabold text-white">${l.locationName} <span class="text-sky-400">→</span></p>
+                <div class="mt-0.5 flex flex-wrap gap-0.5">${adminsHtml || '<span class="text-[9px] text-slate-500">No admin</span>'}</div>
+                <p class="text-[9px] text-amber-300 mt-0.5">📚 C:₹${safeNum(bx.cash).toLocaleString()} • O:₹${safeNum(bx.online).toLocaleString()}</p>
+                <p class="text-[9px] text-blue-300">🤝 C:₹${safeNum(sp.cash).toLocaleString()} • O:₹${safeNum(sp.online).toLocaleString()}</p>
+              </td>
+              <td class="p-2 text-right font-bold text-amber-400">${l.assigned}</td>
+              <td class="p-2 text-right font-bold text-emerald-400">${l.distributed}</td>
+              <td class="p-2 text-right font-bold text-sky-400">${l.returned}</td>
+              <td class="p-2 text-right font-black text-white">${l.stillInHand}</td>
             </tr>`;
         }).join("");
       }
 
       if (role === "Location_Admin" && dashData.locationAdminOverview) {
+        const fin = dashData.locationAdminOverview.financialSummary || { bookLaxmi: {}, sponsorship: {} };
+        document.getElementById("la-fin-bx-depot").innerText = `₹${safeNum(fin.bookLaxmi.depot).toLocaleString()}`;
+        document.getElementById("la-fin-bx-cash").innerText = `₹${safeNum(fin.bookLaxmi.cash).toLocaleString()}`;
+        document.getElementById("la-fin-bx-online").innerText = `₹${safeNum(fin.bookLaxmi.online).toLocaleString()}`;
+        document.getElementById("la-fin-bx-exp").innerText = `₹${safeNum(fin.bookLaxmi.expense).toLocaleString()}`;
+        document.getElementById("la-fin-sp-total").innerText = `₹${safeNum(fin.sponsorship.total).toLocaleString()}`;
+        document.getElementById("la-fin-sp-cash").innerText = `₹${safeNum(fin.sponsorship.cash).toLocaleString()}`;
+        document.getElementById("la-fin-sp-online").innerText = `₹${safeNum(fin.sponsorship.online).toLocaleString()}`;
+
         const ls = dashData.locationAdminOverview.locationSummary;
         document.getElementById("la-loc-title").innerText = `🏛️ ${ls.locationName} Stock Summary`;
         document.getElementById("la-rec").innerText = ls.receivedFromSuper;
@@ -1291,11 +1517,20 @@
         const devs = dashData.locationAdminOverview.devoteeSummaryTable || [];
         document.getElementById("la-devotee-table-body").innerHTML = devs.length ? devs.map(d => `
           <tr onclick="openHistoryPage('${d.devoteeId}')" class="hover:bg-slate-800/70 cursor-pointer">
-            <td class="p-2.5"><div class="flex items-center space-x-2">${avatarImg(d.picture, d.name, "w-7 h-7")}<div><p class="font-bold text-white">${d.name}</p><p class="text-[9px] text-purple-400 font-bold">${safeNum(d.totalScore).toFixed(1)} pts • History →</p></div></div></td>
-            <td class="p-2.5 text-right font-bold text-sky-300">${d.booksIssued}</td>
-            <td class="p-2.5 text-right font-bold text-emerald-400">${d.booksDistributed}</td>
-            <td class="p-2.5 text-right font-bold text-slate-300">${d.booksReturned}</td>
-            <td class="p-2.5 text-right font-black text-amber-400">${d.booksStillInHand}</td>
+            <td class="p-2.5">
+              <div class="flex items-center space-x-2">
+                ${avatarImg(d.picture, d.name, "w-7 h-7")}
+                <div>
+                  <p class="font-bold text-white">${d.name} <span class="text-[9px] text-purple-400">${safeNum(d.totalScore).toFixed(1)} pts</span></p>
+                  <p class="text-[9px] text-amber-300">📚 C:₹${safeNum(d.verifiedCash)} • O:₹${safeNum(d.verifiedOnline)} • Tot:₹${safeNum(d.verifiedLaxmi)}</p>
+                  <p class="text-[9px] text-blue-300">🤝 C:₹${safeNum(d.verifiedSponCash)} • O:₹${safeNum(d.verifiedSponOnline)}</p>
+                </div>
+              </div>
+            </td>
+            <td class="p-2 text-right font-bold text-sky-300">${d.booksIssued}</td>
+            <td class="p-2 text-right font-bold text-emerald-400">${d.booksDistributed}</td>
+            <td class="p-2 text-right font-bold text-slate-300">${d.booksReturned}</td>
+            <td class="p-2 text-right font-black text-amber-400">${d.booksStillInHand}</td>
           </tr>`).join("") : `<tr><td colspan="5" class="p-4 text-center text-slate-500">No active distributors in your location yet.</td></tr>`;
       }
     }
@@ -1318,7 +1553,16 @@
       const list = (dashData?.centralOverview?.allDevoteesTable || []).filter(d => d.location.toLowerCase() === locationName.toLowerCase());
       document.getElementById("central-drilldown-body").innerHTML = list.length ? list.map(d => `
         <tr onclick="openHistoryPage('${d.devoteeId}')" class="hover:bg-slate-800/70 cursor-pointer">
-          <td class="p-2"><div class="flex items-center space-x-2">${avatarImg(d.picture, d.name, "w-7 h-7")}<div><p class="font-bold text-white">${d.name}</p><p class="text-[9px] text-purple-400 font-bold">${safeNum(d.totalScore).toFixed(1)} pts • Tap for History →</p></div></div></td>
+          <td class="p-2">
+            <div class="flex items-center space-x-2">
+              ${avatarImg(d.picture, d.name, "w-7 h-7")}
+              <div>
+                <p class="font-bold text-white">${d.name} <span class="text-[9px] text-purple-400">${safeNum(d.totalScore).toFixed(1)} pts</span></p>
+                <p class="text-[9px] text-amber-300">📚 C:₹${safeNum(d.verifiedCash)} • O:₹${safeNum(d.verifiedOnline)}</p>
+                <p class="text-[9px] text-blue-300">🤝 C:₹${safeNum(d.verifiedSponCash)} • O:₹${safeNum(d.verifiedSponOnline)}</p>
+              </div>
+            </div>
+          </td>
           <td class="p-2 text-right font-bold text-sky-300">${d.booksIssued}</td>
           <td class="p-2 text-right font-bold text-emerald-400">${d.booksDistributed}</td>
           <td class="p-2 text-right font-bold text-slate-300">${d.booksReturned}</td>
@@ -1363,11 +1607,15 @@
       const dev = res.data.devotee;
       document.getElementById("hist-avatar").src = avatarSrc(dev.picture, dev.fullName);
       document.getElementById("hist-name").innerText = dev.fullName;
-      document.getElementById("hist-sub").innerText = `${dev.location}${dev.extraLaxmi > 0 ? ` • Extra Laxmi ₹${dev.extraLaxmi}` : ""}`;
+      document.getElementById("hist-sub").innerText = `${dev.location}${dev.extraLaxmi > 0 ? ` • Extra ₹${dev.extraLaxmi}` : ""}${dev.shortfall > 0 ? ` • Shortfall -₹${dev.shortfall}` : ""}`;
       document.getElementById("hist-tot-pts").innerText = safeNum(dev.totalVerifiedPoints).toFixed(1);
       document.getElementById("hist-tot-books").innerText = safeNum(dev.totalVerifiedBooks);
       document.getElementById("hist-tot-laxmi").innerText = `₹${safeNum(dev.totalVerifiedLaxmi).toLocaleString()}`;
       document.getElementById("hist-tot-spon").innerText = `₹${safeNum(dev.totalVerifiedSpon).toLocaleString()}`;
+      document.getElementById("hist-bx-cash").innerText = `₹${safeNum(dev.totalVerifiedCash).toLocaleString()}`;
+      document.getElementById("hist-bx-online").innerText = `₹${safeNum(dev.totalVerifiedOnline).toLocaleString()}`;
+      document.getElementById("hist-sp-cash").innerText = `₹${safeNum(dev.totalVerifiedSponCash).toLocaleString()}`;
+      document.getElementById("hist-sp-online").innerText = `₹${safeNum(dev.totalVerifiedSponOnline).toLocaleString()}`;
 
       const books = res.data.bookSummaryTable || [];
       bBody.innerHTML = books.length ? books.map(b => `
@@ -1394,7 +1642,7 @@
           <tr class="hover:bg-slate-950/60 align-top">
             <td class="p-2.5 font-mono font-bold text-white whitespace-nowrap">${r.date}<div>${badge}</div></td>
             <td class="p-2.5 text-slate-200"><b class="text-emerald-400">${r.totalBooksQty}</b><div class="text-[10px] text-slate-400 mt-0.5">${r.booksSummaryText}</div></td>
-            <td class="p-2.5"><b class="text-white">₹${safeNum(r.laxmiDepot).toLocaleString()}</b><div class="text-[9px] text-slate-400">C:${r.laxmiCash} U:${r.laxmiOnline} E:${r.laxmiExpense}</div>${r.laxmiRemarksText ? `<div class="text-[9px] text-amber-200 mt-0.5">${r.laxmiRemarksText}</div>` : ""}${r.hasShortfall ? `<div class="text-[9px] text-rose-400 font-bold">⚠️ < ₹${r.expectedBookWorth}</div>` : ""}<div>${lxProofs}${expProofs}</div></td>
+            <td class="p-2.5"><b class="text-white">₹${safeNum(r.laxmiDepot).toLocaleString()}</b><div class="text-[9px] text-slate-400">C:${r.laxmiCash} U:${r.laxmiOnline} E:${r.laxmiExpense}</div>${r.laxmiRemarksText ? `<div class="text-[9px] text-amber-200 mt-0.5">${r.laxmiRemarksText}</div>` : ""}${r.hasShortfall ? `<div class="text-[9px] text-rose-400 font-bold">⚠️ -₹${r.dayShortfall} (-${(r.dayShortfall/100).toFixed(1)} pts)</div>` : ""}<div>${lxProofs}${expProofs}</div></td>
             <td class="p-2.5 text-blue-300"><b class="text-blue-400">₹${safeNum(r.sponAmount).toLocaleString()}</b><div class="text-[9px] text-slate-400">${r.sponSummaryText}</div><div>${spProofs}</div></td>
             <td class="p-2.5 text-right whitespace-nowrap"><b class="text-purple-400">${safeNum(r.totalDayPoints).toFixed(1)} pts</b><div class="text-[10px] text-emerald-400">₹${safeNum(r.totalDayLaxmi).toLocaleString()}</div></td>
           </tr>`;
@@ -1477,7 +1725,7 @@
       if (currentExpectedLaxmi > 0 && submitted < currentExpectedLaxmi) {
         const diff = currentExpectedLaxmi - submitted;
         warn.classList.remove("hidden");
-        warn.innerText = `⚠️ Warning: Submitted Lakshmi (₹${submitted.toLocaleString()}) is ₹${diff.toLocaleString()} less than the expected ₹${currentExpectedLaxmi.toLocaleString()} for these books.`;
+        warn.innerText = `⚠️ Shortfall Deduction: Submitted ₹${submitted.toLocaleString()} is ₹${diff.toLocaleString()} short of expected ₹${currentExpectedLaxmi.toLocaleString()} → −${(diff / 100).toFixed(2)} Marathon pts will be deducted.`;
       } else warn.classList.add("hidden");
 
       const extraBox = document.getElementById("rpt-extra-notice");
@@ -1501,8 +1749,7 @@
       const lxProof = document.getElementById("rpt-lx-proof").files[0], expProof = document.getElementById("rpt-exp-proof").files[0];
 
       const sponsorshipsArray = [];
-      const blocks = document.querySelectorAll("#rpt-spon-container .spon-block");
-      for (const blk of blocks) {
+      for (const blk of document.querySelectorAll("#rpt-spon-container .spon-block")) {
         const amt = safeNum(blk.querySelector(".sp-amt").value);
         if (amt <= 0) continue;
         const pf = blk.querySelector(".sp-proof").files[0];
@@ -1530,6 +1777,36 @@
       btn.disabled = false;
       if (res?.success) { showToast("Daily Report submitted for verification!"); resetReportForm(); loadDashboard(); nav("dashboard", document.getElementById("bnav-home")); }
       else showToast(res ? res.error : "Submission failed.");
+    }
+
+    // =========================================================
+    // LOCATION RANKINGS + INDIVIDUAL LEADERBOARD & PLEDGES
+    // =========================================================
+
+    function renderLocationRankings() {
+      const list = dashData?.locationRankings || [];
+      const medals = ["🥇", "🥈", "🥉"];
+      document.getElementById("location-rankings-list").innerHTML = list.length ? list.map((l, i) => `
+        <div class="bg-slate-950 p-3 rounded-xl border ${i === 0 ? 'border-amber-500/50' : 'border-slate-800'} space-y-1.5">
+          <div class="flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+              <span class="text-sm font-black">${medals[i] || '#' + l.rank}</span>
+              <div>
+                <p class="font-extrabold text-white">${l.locationName}</p>
+                <p class="text-[9px] text-slate-400">📚 ${l.booksDistributed} Books • 👥 ${l.distributorCount} Devotees • ${safeNum(l.totalScore).toFixed(1)} pts</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <p class="text-sm font-black text-amber-400">₹${safeNum(l.totalContribution).toLocaleString()}</p>
+              <p class="text-[9px] text-slate-400">Total Contrib.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-slate-800/80 text-center text-[9px]">
+            <div class="bg-slate-900 py-1 rounded-lg"><span class="text-slate-400 block">Actual Books</span><b class="text-emerald-400">₹${safeNum(l.actualBookLaxmi).toLocaleString()}</b></div>
+            <div class="bg-slate-900 py-1 rounded-lg"><span class="text-slate-400 block">Sponsorship</span><b class="text-sky-400">₹${safeNum(l.sponsorshipAmount).toLocaleString()}</b></div>
+            <div class="bg-slate-900 py-1 rounded-lg"><span class="text-slate-400 block">Extra Laxmi</span><b class="text-amber-300">₹${safeNum(l.extraLaxmi).toLocaleString()}</b></div>
+          </div>
+        </div>`).join("") : `<p class="text-center text-slate-500 py-3">No location data yet.</p>`;
     }
 
     function renderLeaderboard() {
