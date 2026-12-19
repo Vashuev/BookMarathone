@@ -1827,7 +1827,7 @@
           ${avatarImg(u.picture, u.name, "w-10 h-10 my-1")}
           <p class="text-[11px] font-extrabold text-white truncate w-full">${u.name}</p>
           <p class="text-[9px] text-sky-300 truncate w-full">${u.location}</p>
-          <p class="text-xs font-black text-amber-300 mt-0.5">${safeNum(u.totalScore).toFixed(1)} pts</p>
+          <p class="text-xs font-black text-amber-300 mt-0.5">${safeNum(u.totalScore).toFixed(2)} pts</p>
           ${u.bgPledgeCount > 0 ? `<p class="text-[9px] font-bold text-slate-200">${safeNum(u.pctTotal).toFixed(0)}% of ${u.bgPledgeCount} BG</p>` : ""}
         </div>`).join("");
 
@@ -1847,7 +1847,7 @@
                   <p class="text-[10px] text-slate-200/80">📚 ${u.booksDistributed} Dist • ₹${(u.verifiedLaxmi + u.verifiedSponsorship).toLocaleString()}${u.bgPledgeCount > 0 ? ` • 🙏 ${u.bgPledgeCount} BG` : ""}</p>
                 </div>
               </div>
-              <span class="font-black text-white shrink-0 ml-2">${safeNum(u.totalScore).toFixed(1)} pts</span>
+              <span class="font-black text-white shrink-0 ml-2">${safeNum(u.totalScore).toFixed(2)} pts</span>
             </div>
             ${barHtml}
           </div>`;
@@ -1861,7 +1861,7 @@
         document.getElementById("my-pledge-avatar").src = avatarSrc(mp.picture, mp.devoteeName);
         document.getElementById("my-pledge-name").innerText = mp.devoteeName;
         document.getElementById("my-pledge-count").innerText = mp.bgPledgeCount;
-        document.getElementById("my-pledge-breakdown").innerText = `Actual: ${safeNum(mp.bgDistributed)} • Spon: ${safeNum(mp.bgSponsored).toFixed(1)} • Extra: ${safeNum(mp.bgExtraLaxmi).toFixed(1)} BG`;
+        document.getElementById("my-pledge-breakdown").innerText = `Actual: ${safeNum(mp.bgDistributed).toFixed(1)} • Spon: ${safeNum(mp.bgSponsored).toFixed(1)} • Extra: ${safeNum(mp.bgExtraLaxmi).toFixed(1)} BG`;
         document.getElementById("my-pledge-bar-wrap").innerHTML = renderThreeSegmentBar(mp.pctActual, mp.pctSponsored, mp.pctExtra, mp.pctTotal);
         const unlocked = mp.editStatus === "EDIT_APPROVED", req = mp.editStatus === "EDIT_REQUESTED";
         document.getElementById("pledge-status-badge").innerText = unlocked ? "Unlocked" : (req ? "Pending Admin" : "Locked");
@@ -1880,7 +1880,7 @@
               ${avatarImg(p.picture, p.devoteeName, "w-8 h-8")}
               <div class="truncate">
                 <p class="font-bold text-white truncate">${p.devoteeName} <span class="text-[10px] text-sky-200">(${p.location})</span></p>
-                <p class="text-[10px] text-slate-200/80">BG Eq: ${safeNum(p.bgTotalCompleted).toFixed(1)} / ${p.bgPledgeCount} (Act:${safeNum(p.bgDistributed)} • Sp:${safeNum(p.bgSponsored).toFixed(1)} • Ex:${safeNum(p.bgExtraLaxmi).toFixed(1)})</p>
+                <p class="text-[10px] text-slate-200/80">BG Eq: ${safeNum(p.bgTotalCompleted).toFixed(1)} / ${p.bgPledgeCount} (Act:${safeNum(p.bgDistributed).toFixed(1)} • Sp:${safeNum(p.bgSponsored).toFixed(1)} • Ex:${safeNum(p.bgExtraLaxmi).toFixed(1)})</p>
               </div>
             </div>
             <span class="text-sm font-black text-amber-300 shrink-0 ml-2">${p.bgPledgeCount} BG</span>
